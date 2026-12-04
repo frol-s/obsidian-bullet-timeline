@@ -125,7 +125,7 @@ The plugin isn't in the Community plugins directory yet, so install it by hand:
 2. Copy `main.js`, `manifest.json` and `styles.css` into `<your vault>/.obsidian/plugins/bullet-timeline/`. `npm run deploy -- "/path/to/vault"` does that for you.
 3. In Obsidian, open **Settings → Community plugins**, click the refresh icon next to **Installed plugins**, and turn on **Bullet Timeline**.
 
-Requires Obsidian 1.4 or newer. The plugin doesn't use desktop-only features, so it loads on mobile too.
+Requires Obsidian 1.5.8 or newer. The plugin doesn't use desktop-only features, so it loads on mobile too.
 
 ## Learn more
 
