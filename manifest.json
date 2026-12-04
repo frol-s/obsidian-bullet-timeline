@@ -1,7 +1,7 @@
 {
 	"id": "bullet-timeline",
 	"name": "Bullet Timeline",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "1.5.8",
 	"description": "Turn a plain bullet list into a clean vertical timeline. Sub-bullets become collapsible details. Supports right-to-left languages.",
 	"author": "Frol Shpak",
