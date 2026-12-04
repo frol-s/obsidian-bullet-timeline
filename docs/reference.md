@@ -314,10 +314,13 @@ Each file has one job:
 | `docs/` | The examples, this reference and the screenshots |
 | `.github/workflows/release.yml` | Builds and drafts a GitHub release when a version tag is pushed |
 
+Changes reach `main` only through pull requests. Force pushes to `main` and deleting it are blocked, and only the maintainer can create, move or delete tags.
+
 To release a new version:
 
-1. Run `npm version patch` (or `minor`/`major`). It updates `manifest.json` and `versions.json`, commits them, and tags the commit with the bare version number (for example `1.0.1`), which is what Obsidian expects.
-2. Run `git push --follow-tags`. The tag starts the release workflow in `.github/workflows/release.yml`. It checks that the tag matches `manifest.json`, runs the tests, lint and build, signs the files, and creates a draft GitHub release with `main.js`, `manifest.json` and `styles.css` attached.
-3. On GitHub, open **Releases**, edit the draft's notes, and select **Publish release**. Obsidian offers the new version to users once it's published.
+1. On a branch, run `npm version patch --no-git-tag-version` (or `minor`/`major`). It updates `package.json`, `manifest.json` and `versions.json`. Commit them, open a pull request and merge it.
+2. Tag the merged commit with the bare version number, which is what Obsidian expects: `git switch main && git pull`, then `git tag -a 1.0.1 -m 1.0.1 && git push origin 1.0.1`.
+3. The tag starts the release workflow in `.github/workflows/release.yml`, which waits for approval. On GitHub, open **Actions**, select the run, select **Review deployments**, check **release** and approve. The workflow checks that the tag matches `manifest.json`, runs the tests, lint and build, signs the files, and creates a draft GitHub release with `main.js`, `manifest.json` and `styles.css` attached.
+4. Open **Releases**, edit the draft's notes, and select **Publish release**. Obsidian offers the new version to users once it's published.
 
 To list the plugin in the community directory, submit it at [community.obsidian.md](https://community.obsidian.md).
