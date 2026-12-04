@@ -1,7 +1,7 @@
-import { type Editor, type EditorPosition, moment, Plugin } from 'obsidian';
+import { type Editor, type EditorPosition, Plugin } from 'obsidian';
 import { CollapseMemory } from './collapse';
 import { CODE_BLOCK_LANGUAGE } from './constants';
-import { timelineTemplate, wrapInTimeline } from './insert';
+import { isoDate, timelineTemplate, wrapInTimeline } from './insert';
 import { BulletTimelineSettingTab, type BulletTimelineSettings, DEFAULT_SETTINGS, sanitizeSettings } from './settings';
 import { TimelineRenderChild } from './timeline';
 
@@ -63,7 +63,7 @@ export default class BulletTimelinePlugin extends Plugin {
 
 		const cursor = editor.getCursor();
 		const lineText = editor.getLine(cursor.line);
-		const block = timelineTemplate(moment().format('YYYY-MM-DD'));
+		const block = timelineTemplate(isoDate(new Date()));
 		let firstLine = cursor.line;
 		if (lineText.trim() === '') {
 			editor.replaceRange(block, { line: cursor.line, ch: 0 }, { line: cursor.line, ch: lineText.length });

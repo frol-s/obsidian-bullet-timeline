@@ -59,7 +59,7 @@
 	grid-column: 2;
 	display: grid;
 	grid-template-columns: var(--btl-rail-width) minmax(0, 1fr);
-	column-gap: var(--btl-gap);
+	gap: 0 var(--btl-gap);
 }
 
 .bullet-timeline .btl-label {
@@ -100,7 +100,7 @@
 		grid-column: 2 / -1;
 		grid-template-columns: subgrid;
 		/* Gaps come from padding, so an empty label column takes no space at all. */
-		column-gap: 0;
+		gap: 0;
 	}
 
 	.bullet-timeline.btl-layout-split .btl-label {

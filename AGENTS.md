@@ -83,7 +83,8 @@ Lint rules to know:
 - `prefer-instanceof` flags `instanceof` on DOM nodes and events, and `Node.instanceOf()` is deprecated in current typings. Avoid type-checking DOM nodes; use `contains()` instead, for example.
 - Static inline styles are flagged. Use classes, or `setCssProps` with `--custom` properties.
 - No regex lookbehind, because older iOS versions don't support it.
-- No API newer than `minAppVersion` (1.4.0), unless it's an optional override with a fallback, like `getSettingDefinitions`.
+- No API newer than `minAppVersion` (1.5.8), unless it's an optional override with a fallback, like `getSettingDefinitions`.
+- CSS is checked against the Chrome built into the Obsidian `minAppVersion` names (1.5.8 has Chrome 120). `column-gap` is reported as "multicolumn", so use `gap`.
 
 Bump the version only when releasing, and only when the maintainer asks. See the release steps at the end of `docs/reference.md`: bump on a branch with `npm version patch --no-git-tag-version`, merge it, then tag `main`. The tag starts `.github/workflows/release.yml`, which waits for the maintainer's approval and then creates a draft release for them to publish.
 

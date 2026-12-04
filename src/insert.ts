@@ -8,6 +8,12 @@ export function wrapInTimeline(markdown: string): string {
 	return `${fence}${CODE_BLOCK_LANGUAGE}\n${markdown}\n${fence}`;
 }
 
+/** A date as YYYY-MM-DD in local time. */
+export function isoDate(date: Date): string {
+	const pad = (value: number) => String(value).padStart(2, '0');
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 /** A starter timeline whose first event is labeled with `date`. */
 export function timelineTemplate(date: string, indent = '\t'): string {
 	return wrapInTimeline([`- ${date} | Kickoff`, `${indent}- Details go in sub-bullets`, '- Next milestone'].join('\n'));
