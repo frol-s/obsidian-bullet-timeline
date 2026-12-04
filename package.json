@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-bullet-timeline",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Obsidian plugin that turns a plain bullet list into a vertical timeline, with sub-bullets as collapsible details and support for right-to-left languages.",
 	"main": "main.js",
 	"type": "module",
