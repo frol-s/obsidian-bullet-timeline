@@ -85,7 +85,7 @@ Lint rules to know:
 - No regex lookbehind, because older iOS versions don't support it.
 - No API newer than `minAppVersion` (1.4.0), unless it's an optional override with a fallback, like `getSettingDefinitions`.
 
-Bump the version only when releasing, with `npm version patch`, `minor` or `major`.
+Bump the version only when releasing, with `npm version patch`, `minor` or `major`, then `git push --follow-tags`. The tag starts `.github/workflows/release.yml`, which creates a draft release for the maintainer to publish.
 
 ## Checking in Obsidian
 

@@ -1,0 +1,55 @@
+name: Release Obsidian plugin
+
+# Pushing a version tag (for example 0.1.1, made by `npm version patch`) builds the plugin
+# and creates a draft GitHub release with main.js, manifest.json and styles.css attached.
+on:
+  push:
+    tags:
+      - '*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check that the tag matches manifest.json
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          version="$(node -p "require('./manifest.json').version")"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag $tag doesn't match version $version in manifest.json."
+            exit 1
+          fi
+
+      - name: Test, lint and build
+        run: |
+          npm ci
+          npm test
+          npm run lint
+          npm run build
+
+      - name: Generate artifact attestation
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          gh release create "$tag" --title "$tag" --draft --generate-notes \
+            main.js manifest.json styles.css

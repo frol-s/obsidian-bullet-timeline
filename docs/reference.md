@@ -312,5 +312,12 @@ Each file has one job:
 | `src/settings.ts` | The settings and settings tab |
 | `styles.css` | All styling |
 | `docs/` | The examples, this reference and the screenshots |
+| `.github/workflows/release.yml` | Builds and drafts a GitHub release when a version tag is pushed |
 
-To release a new version, run `npm version patch` (or `minor`/`major`). It updates `manifest.json` and `versions.json`, commits them, and tags the commit with the bare version number (for example `0.1.1`), which is what Obsidian expects. Push the tag, create a GitHub release for it, and attach `main.js`, `manifest.json` and `styles.css` as files. To list the plugin in the community directory, submit it at [community.obsidian.md](https://community.obsidian.md).
+To release a new version:
+
+1. Run `npm version patch` (or `minor`/`major`). It updates `manifest.json` and `versions.json`, commits them, and tags the commit with the bare version number (for example `0.1.1`), which is what Obsidian expects.
+2. Run `git push --follow-tags`. The tag starts the release workflow in `.github/workflows/release.yml`. It checks that the tag matches `manifest.json`, runs the tests, lint and build, signs the files, and creates a draft GitHub release with `main.js`, `manifest.json` and `styles.css` attached.
+3. On GitHub, open **Releases**, edit the draft's notes, and select **Publish release**. Obsidian offers the new version to users once it's published.
+
+To list the plugin in the community directory, submit it at [community.obsidian.md](https://community.obsidian.md).
