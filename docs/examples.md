@@ -1,0 +1,133 @@
+# Bullet Timeline examples
+
+Six timelines to copy into a note and adapt. The [README](../README.md) explains the syntax, and the [reference](reference.md) has every rule.
+
+- [Project roadmap](#project-roadmap): sections, tasks and the stacked layout
+- [World history](#world-history): eras as colored periods
+- [Trip itinerary](#trip-itinerary): a period for each city
+- [Daily schedule](#daily-schedule): times as labels, in the dark theme
+- [Recipe](#recipe): numbered steps and an intro
+- [Arabic history](#arabic-history): right to left
+
+## Project roadmap
+
+Headings group the work by quarter, checkboxes track what's done, and `layout: stacked` puts each date above its title.
+
+````markdown
+```bullet-timeline
+layout: stacked
+## Q1 2025
+- [x] Jan 15 | Kickoff
+	- Goals and scope agreed
+- [x] Mar 10 | Beta launch
+## Q2 2025
+- [ ] May 5 | Public release
+	- Press kit
+	- Launch post
+- [ ] Jun 30 | Retrospective
+```
+````
+
+<img src="images/roadmap.png" alt="A stacked roadmap with Q1 and Q2 headings, checked and open tasks, and dates above the titles" width="275">
+
+## World history
+
+Periods mark the eras, each in its own color. Labels can be dates in any format.
+
+````markdown
+```bullet-timeline
+::: Antiquity {orange}
+- c. 3000 BC | Writing appears in Mesopotamia
+- 776 BC | First Olympic Games
+- AD 79 | Eruption of Vesuvius
+::: Middle Ages {green}
+- 800 | Charlemagne crowned emperor
+- 1066 | Norman conquest of England
+- 1215 | Magna Carta
+::: Modern era {blue}
+- 1492 | Columbus reaches the Americas
+- 1789 | French Revolution
+- 1969 | First Moon landing
+```
+````
+
+<img src="images/history.png" alt="World history in three colored eras: Antiquity, Middle Ages and Modern era" width="433">
+
+## Trip itinerary
+
+A period for each city, and each day's plans in its details.
+
+````markdown
+```bullet-timeline
+::: Lisbon {orange}
+- Day 1 | ✈️ Arrive
+	- Check in at the hotel in Alfama
+	- Dinner: grilled sardines
+- Day 2 | 🏰 Sintra
+	- Pena Palace in the morning
+::: Porto {blue}
+- Day 3 | 🚆 Train to Porto
+- Day 4 | 🍷 Douro Valley
+	- Wine tasting at a quinta
+```
+````
+
+<img src="images/trip.png" alt="A four-day trip with an orange Lisbon period and a blue Porto period" width="404">
+
+## Daily schedule
+
+Times as labels, and a task to check off at the end of the day. Timelines use your theme's colors; this one is in Obsidian's dark theme.
+
+````markdown
+```bullet-timeline
+- 08:30 | Breakfast
+- 09:00 | Standup
+- 10:30 | Design review
+	- Bring the latest mockups
+- 12:00 | 🍕 Lunch
+- 14:00–15:30 | Workshop
+- [ ] 17:00 | Send the weekly update
+```
+````
+
+<img src="images/schedule.png" alt="A day's agenda with times as labels, in the dark theme" width="373">
+
+## Recipe
+
+Numbered bullets get numbered markers, and the text before the first bullet becomes an intro.
+
+````markdown
+```bullet-timeline
+Pancakes for four.
+
+1. Mix the dry ingredients
+	- 200 g flour, 1 tsp baking powder, a pinch of salt
+2. Whisk in the wet ingredients
+	- 2 eggs and 300 ml milk
+3. Rest the batter for 10 minutes
+4. Cook in a hot pan
+	- About a minute per side
+5. Serve with berries
+```
+````
+
+<img src="images/recipe.png" alt="Five numbered recipe steps below an intro line" width="441">
+
+## Arabic history
+
+`direction: rtl` draws a timeline right to left: the line, the dates and the period are on the right, and the period's name reads downward.
+
+````markdown
+```bullet-timeline
+direction: rtl
+::: العصر العباسي {green}
+- ٧٦٢ | تأسيس بغداد
+- ٨٢٠ | الخوارزمي وكتاب الجبر
+- ٨٣٠ | بيت الحكمة
+- ١٢٥٨ | سقوط بغداد
+:::
+- ١٤٥٣ | فتح القسطنطينية
+```
+````
+
+<img src="images/arabic-history.png" alt="An Arabic timeline drawn right to left, with a green band for the Abbasid era on the right" width="296">
