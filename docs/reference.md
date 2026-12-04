@@ -316,7 +316,7 @@ Each file has one job:
 
 To release a new version:
 
-1. Run `npm version patch` (or `minor`/`major`). It updates `manifest.json` and `versions.json`, commits them, and tags the commit with the bare version number (for example `0.1.1`), which is what Obsidian expects.
+1. Run `npm version patch` (or `minor`/`major`). It updates `manifest.json` and `versions.json`, commits them, and tags the commit with the bare version number (for example `1.0.1`), which is what Obsidian expects.
 2. Run `git push --follow-tags`. The tag starts the release workflow in `.github/workflows/release.yml`. It checks that the tag matches `manifest.json`, runs the tests, lint and build, signs the files, and creates a draft GitHub release with `main.js`, `manifest.json` and `styles.css` attached.
 3. On GitHub, open **Releases**, edit the draft's notes, and select **Publish release**. Obsidian offers the new version to users once it's published.
 
