@@ -36,7 +36,7 @@ The timeline shows in Live Preview and Reading view. To start one quickly, run *
 | Lines indented under a bullet | The event's details. Click the arrow to hide or show them |
 | `- [ ] Title` or `- [x] Title` | A checkbox on the line that checks off the task in your note |
 | `1. Title` | A numbered marker |
-| `## Heading` | A section on the line |
+| `## Heading` | A section on the line. Click its arrow to hide what's under it |
 | `::: Name` … `:::` | A [period](#periods) beside the bullets in between |
 | `---` between bullets | A break: a gap in the line, for skipped time |
 | Text before the first bullet | An intro above the timeline |

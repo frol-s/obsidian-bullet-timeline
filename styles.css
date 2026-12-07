@@ -369,6 +369,14 @@
 	color: var(--text-muted);
 }
 
+.bullet-timeline .btl-section-heading {
+	min-width: 0;
+}
+
+.bullet-timeline .btl-section.btl-collapsed .btl-section-body {
+	display: none;
+}
+
 /* ---------- Periods: a band beside the entries between ::: lines ---------- */
 
 .bullet-timeline .btl-period {

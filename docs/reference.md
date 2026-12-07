@@ -81,6 +81,8 @@ Emoji and other text in a bullet belong to its label or title; they never change
 
 Headings inside the block become sections: squares on the line. Text right after a heading is shown under it. Text before the first bullet or heading is shown above the timeline.
 
+A section owns everything after it up to the next heading of the same level or higher, so `## 2025` owns its `### Q1` and `### Q2`. A section with text or entries under it gets an arrow: click it to hide all of them, including subsections and the parts of periods beside them. Sections start expanded; `collapsed: true` only hides event details.
+
 ````markdown
 ```bullet-timeline
 Our first two years.
@@ -195,11 +197,13 @@ Each title reads in the direction of its own text, like every line in Obsidian, 
 | --- | --- |
 | Click the arrow next to a title | Show or hide that event's details |
 | Alt+click (Option+click on a Mac) an arrow | Show or hide the details of every event in the timeline |
+| Click the arrow next to a section heading | Show or hide everything in that section |
+| Alt+click (Option+click on a Mac) a section's arrow | Show or hide every section in the timeline |
 | Click a checkbox on the line | Check or uncheck that task in your note |
 | Click a checkbox in the details | Check or uncheck that task in your note |
 | Click a link or tag | Opens it as usual |
 
-Events you show or hide stay that way while Obsidian is open, even when the note changes, for example after you check a task. Each event is remembered by its line, so adding or removing lines inside a timeline, or above it in the note, can return some events to the default. Changing the **Collapse details** setting resets them all to the new default.
+Events and sections you show or hide stay that way while Obsidian is open, even when the note changes, for example after you check a task. Each one is remembered by its line, so adding or removing lines inside a timeline, or above it in the note, can return some events to the default. Changing the **Collapse details** setting resets them all to the new default.
 
 Checking a task edits that line of your note. Before changing anything, the plugin checks that the block in the note still matches what's on screen; if the note changed in the meantime, it shows a notice and changes nothing. Tasks inside callouts and embedded notes work too.
 
@@ -281,7 +285,8 @@ Classes and attributes for more detailed styling:
 | `[data-task="/"]` | A task event, by its checkbox character |
 | `.btl-period`, `.btl-period-name` | A period's band and its name |
 | `.btl-period[data-color="blue"]` | A period's band, by the color in its `{…}` |
-| `.btl-collapsed` | An event whose details are hidden |
+| `.btl-collapsed` | An event whose details are hidden, or a collapsed section |
+| `.btl-hidden` | An entry hidden inside a collapsed section |
 
 ### Task states
 

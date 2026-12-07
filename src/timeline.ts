@@ -10,8 +10,8 @@ import {
 	type MarkdownPostProcessorContext,
 } from 'obsidian';
 import type BulletTimelinePlugin from './main';
-import { buildCollapseKey } from './collapse';
-import { displayOrder, periodRuns, type PeriodRun, visibleLayout } from './layout';
+import { buildCollapseKey, type CollapseKind } from './collapse';
+import { displayOrder, owners, periodRuns, type PeriodRun, visibleLayout } from './layout';
 import { escapeBlockSyntax } from './markdown';
 import {
 	type ParsedTimeline,
@@ -32,13 +32,22 @@ interface ListView {
 	bands: Map<string, HTMLElement>;
 }
 
+/** An arrow that shows or hides an event's details or a section's content. */
+interface Toggle {
+	kind: CollapseKind;
+	item: HTMLElement;
+	set: (collapsed: boolean) => void;
+}
+
 /** Renders one `bullet-timeline` code block and keeps it in sync with settings. */
 export class TimelineRenderChild extends MarkdownRenderChild {
 	private readonly sourceLines: string[];
 	private readonly transientCollapse = new Map<string, boolean>();
 	private collapseGeneration = -1;
 	private scope: Component | null = null;
-	private setters: Array<(collapsed: boolean) => void> = [];
+	private toggles: Toggle[] = [];
+	/** Indices in `entries` of the collapsed sections. */
+	private collapsedSections = new Set<number>();
 	private view: ListView | null = null;
 
 	constructor(
@@ -63,7 +72,8 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 	render(): void {
 		if (this.scope) this.removeChild(this.scope);
 		this.scope = this.addChild(new Component());
-		this.setters = [];
+		this.toggles = [];
+		this.collapsedSections = new Set();
 		this.view = null;
 		this.containerEl.empty();
 
@@ -108,11 +118,14 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 
 		const list = root.createDiv({ cls: 'btl-list', attr: { role: 'list' } });
 		const items = new Map<number, HTMLElement>();
+		const parents = new Set(owners(parsed.entries));
 		for (const index of display) {
 			const entry = parsed.entries[index];
 			if (!entry) continue;
 			if (entry.kind === 'event') items.set(index, this.renderEvent(list, entry, collapsedByDefault, blockLine));
-			else if (entry.kind === 'section') items.set(index, this.renderSection(list, entry));
+			else if (entry.kind === 'section') {
+				items.set(index, this.renderSection(list, entry, index, parents.has(index), blockLine));
+			}
 			else items.set(index, this.renderBreak(list));
 		}
 		this.view = { parsed, display, runs, list, items, bands: new Map() };
@@ -123,7 +136,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 	private sync(): void {
 		const view = this.view;
 		if (!view) return;
-		const layout = visibleLayout(view.parsed.entries, view.display, view.runs);
+		const layout = visibleLayout(view.parsed.entries, view.display, view.runs, this.collapsedSections);
 		const shown = new Set(layout.visible);
 		for (const [index, item] of view.items) {
 			item.toggleClass('btl-hidden', !shown.has(index));
@@ -184,37 +197,63 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		collapsedByDefault: boolean,
 		blockLine: number | undefined,
 	): void {
+		const label = 'Show or hide details (Alt+click for all)';
+		this.addToggle(header, item, 'event', event.line, blockLine, collapsedByDefault, label);
+		void this.renderBlock(event.details, event.detailsLine, content.createDiv({ cls: 'btl-details' }));
+	}
+
+	/**
+	 * An arrow button that collapses `item`. The state is remembered while Obsidian is open, and Alt+click
+	 * sets every arrow of the same kind in this timeline.
+	 */
+	private addToggle(
+		header: HTMLElement,
+		item: HTMLElement,
+		kind: CollapseKind,
+		line: number,
+		blockLine: number | undefined,
+		collapsedByDefault: boolean,
+		label: string,
+		onChange?: (collapsed: boolean) => void,
+	): void {
 		const toggle = header.createEl('button', {
 			cls: 'btl-toggle clickable-icon',
-			attr: { type: 'button', 'aria-label': 'Show or hide details (Alt+click for all)' },
+			attr: { type: 'button', 'aria-label': label },
 		});
 		setIcon(toggle, 'chevron-down');
-		void this.renderBlock(event.details, event.detailsLine, content.createDiv({ cls: 'btl-details' }));
 
-		const key = buildCollapseKey(this.ctx.sourcePath, blockLine, 'event', event.line);
-		const transientKey = `event\0${event.line}`;
+		const key = buildCollapseKey(this.ctx.sourcePath, blockLine, kind, line);
+		const transientKey = `${kind}\0${line}`;
 		const show = (collapsed: boolean) => {
 			item.toggleClass('btl-collapsed', collapsed);
 			toggle.setAttr('aria-expanded', String(!collapsed));
+			onChange?.(collapsed);
 		};
-		const setCollapsed = (collapsed: boolean) => {
+		const set = (collapsed: boolean) => {
 			show(collapsed);
 			if (key) this.plugin.collapse.set(key, collapsed);
 			else this.transientCollapse.set(transientKey, collapsed);
 		};
 		show((key ? this.plugin.collapse.get(key) : this.transientCollapse.get(transientKey)) ?? collapsedByDefault);
-		this.setters.push(setCollapsed);
+		this.toggles.push({ kind, item, set });
 
 		toggle.addEventListener('click', (evt) => {
 			evt.preventDefault();
 			evt.stopPropagation();
 			const collapsed = !item.hasClass('btl-collapsed');
-			if (evt.altKey) this.setters.forEach((set) => set(collapsed));
-			else setCollapsed(collapsed);
+			if (evt.altKey) this.toggles.filter((other) => other.kind === kind).forEach((other) => other.set(collapsed));
+			else set(collapsed);
+			this.sync();
 		});
 	}
 
-	private renderSection(list: HTMLElement, section: TimelineSection): HTMLElement {
+	private renderSection(
+		list: HTMLElement,
+		section: TimelineSection,
+		index: number,
+		hasEntries: boolean,
+		blockLine: number | undefined,
+	): HTMLElement {
 		const item = list.createDiv({ cls: 'btl-item btl-section btl-kind-section', attr: { role: 'listitem' } });
 		item.setAttr('data-level', String(section.level));
 		item.createDiv({ cls: 'btl-rail' }).createSpan({
@@ -223,11 +262,20 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		});
 
 		const content = item.createDiv({ cls: 'btl-content' });
-		const heading = content.createDiv({
+		const header = content.createDiv({ cls: 'btl-header' });
+		const heading = header.createDiv({
 			cls: 'btl-section-heading',
 			attr: { role: 'heading', 'aria-level': String(section.level), dir: 'auto' },
 		});
 		void this.renderInline(section.heading, heading);
+		// A section collapses only when it has something to hide; sections start expanded.
+		if (section.body || hasEntries) {
+			const label = 'Show or hide this section (Alt+click for all)';
+			this.addToggle(header, item, 'section', section.line, blockLine, false, label, (collapsed) => {
+				if (collapsed) this.collapsedSections.add(index);
+				else this.collapsedSections.delete(index);
+			});
+		}
 		if (section.body) {
 			void this.renderBlock(section.body, section.bodyLine, content.createDiv({ cls: 'btl-section-body' }));
 		}

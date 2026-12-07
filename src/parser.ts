@@ -338,7 +338,8 @@ export function parseTimeline(source: string): ParsedTimeline {
 		while (last >= first && !newIndex.has(last)) last--;
 		const from = newIndex.get(first);
 		const to = newIndex.get(last);
-		if (from !== undefined && to !== undefined) periods.push({ name: open.name, color: open.color, first: from, last: to });
+		if (from === undefined || to === undefined) continue;
+		periods.push({ name: open.name, color: open.color, first: from, last: to });
 	}
 
 	const entries = kept.map((entry): TimelineEntry => {
