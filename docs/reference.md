@@ -9,10 +9,13 @@ Every rule, setting and styling hook, plus notes for developers. For a short int
 - [Markers](#markers)
 - [Sections and intro text](#sections-and-intro-text)
 - [Periods](#periods)
+- [Breaks](#breaks)
 - [Options](#options)
+  - [Alternating layout](#alternating-layout)
+  - [Reverse order](#reverse-order)
 - [Right-to-left languages](#right-to-left-languages)
 - [Using a timeline](#using-a-timeline)
-- [Command](#command)
+- [Commands](#commands)
 - [Settings](#settings)
 - [Styling](#styling)
 - [Troubleshooting](#troubleshooting)
@@ -31,10 +34,11 @@ Every part of a timeline comes from one rule:
 | A heading, `#` to `######` | A [section](#sections-and-intro-text) on the line |
 | A `::: Name` line | The start of a [period](#periods): a colored band beside the bullets that follow |
 | A `:::` line on its own | The end of the current period |
+| A `---` line between bullets | A [break](#breaks): a gap in the line |
 | Lines before the first bullet or heading | An intro above the timeline |
 | [Option](#options) lines at the very top | Settings for this timeline |
 
-The rules don't affect each other: a label never changes the marker, the marker never changes the title, a period never changes the bullets it covers, and an option only changes what it names. Nothing is guessed from your text.
+The rules don't affect each other: a label never changes the marker, the marker never changes the title, a period or break never changes the bullets around it, and an option only changes what it names. Nothing is guessed from your text.
 
 - **Top-level bullets** are the outermost ones, normally not indented at all. Indent sub-bullets with a tab or spaces, as usual in Markdown.
 - **Details can be any Markdown**: nested bullets, paragraphs, quotes, tables, code blocks, images, embeds, links, tags and checkboxes. Obsidian renders them, so they look like the rest of your note.
@@ -77,6 +81,8 @@ Emoji and other text in a bullet belong to its label or title; they never change
 ## Sections and intro text
 
 Headings inside the block become sections: squares on the line. Text right after a heading is shown under it. Text before the first bullet or heading is shown above the timeline.
+
+A section owns everything after it up to the next heading of the same level or higher, so `## 2025` owns its `### Q1` and `### Q2`. A section with text or entries under it gets an arrow: click it to hide all of them, including subsections and the parts of periods beside them. Sections start expanded; `collapsed: true` only hides event details.
 
 ````markdown
 ```bullet-timeline
@@ -121,6 +127,25 @@ A `::: Name` line starts a period, and the next `:::` line ends it. A `:::` line
 
 A warning above the timeline points out a color that isn't listed, a period without bullets, or a `:::` with no period to end. In right-to-left timelines, the bands are on the right and their names read downward.
 
+## Breaks
+
+A `---` line between two bullets draws a break: the line pauses around three dots, to show skipped time.
+
+````markdown
+```bullet-timeline
+- 2019 | Founded
+- 2020 | First hire
+---
+- 2023 | Series A
+```
+````
+
+- **A break is exactly `---`, or more hyphens, alone on its line.** `***`, `___` and `--- text` stay ordinary text.
+- **It starts at the beginning of the line**, like a top-level bullet. An indented one, or one inside a code block, is ordinary text.
+- **It must be between two bullets or headings.** A break at the start or end of the timeline, or right after another break, shows a warning and is left out.
+- **A break doesn't change where text belongs.** Lines after it still belong to the bullet above, as with `:::` lines.
+- **Periods can cover breaks.** A band beside a break spans its row too.
+
 ## Options
 
 Options go on the first lines of the block, before anything else, one per line:
@@ -130,19 +155,46 @@ Options go on the first lines of the block, before anything else, one per line:
 layout: stacked
 collapsed: true
 direction: rtl
+line: dashed
+spacing: compact
+order: reverse
 - …
 ```
 ````
 
 | Option | Values | Default | What it does |
 | --- | --- | --- | --- |
-| `layout` | `split`, `stacked` | `split`\* | `split` puts labels in a column beside the line. `stacked` puts each label above its title. |
+| `layout` | `split`, `stacked`, `alternating` | `split`\* | `split` puts labels in a column beside the line. `stacked` puts each label above its title. `alternating` puts the line in the middle, with events on alternating sides. |
 | `collapsed` | `true`, `false` | `false`\* | Start with every event's details hidden. |
 | `direction` | `ltr`, `rtl` | The note's direction | Draw the timeline left to right or right to left. |
+| `line` | `solid`, `dashed`, `dotted`, `none` | `solid` | Change or hide the timeline's rail line. |
+| `spacing` | `compact`, `normal`, `relaxed` | `normal` | Change only the space between timeline entries. |
+| `order` | `normal`, `reverse` | `normal` | `reverse` shows the timeline from the last entry to the first. See [Reverse order](#reverse-order). |
 
 \* You can change these defaults in [Settings](#settings). An option in a timeline always wins over the setting.
 
 Write options exactly as shown, in lowercase. A value that isn't listed, such as `layout: sideways` or `collapsed: yes`, shows a warning above the timeline and is ignored. A line with any other name, such as `Status: in progress`, isn't an option: it starts the intro text.
+
+### Alternating layout
+
+`layout: alternating` puts the line in the middle. Events take turns on either side, each with its label on the other side of the line, and their titles and details sit next to the line.
+
+- **Sections stay on one side**, and the first event after each section starts on that same side.
+- **Breaks sit on the line** and don't change whose turn it is.
+- **Periods stay on the outer side**, as in the other layouts.
+- **Collapsing a section** lets the events that are still visible take turns again.
+- **It stays alternating at every width.** In a narrow pane, use `layout: stacked` instead.
+
+### Reverse order
+
+`order: reverse` shows the newest entry first without changing your note. Checking a task still edits the right line.
+
+- **Sections keep their entries.** Each heading stays at the top of its own group, and the groups and the entries in each are reversed: `## 2025` comes before `## 2024`, each followed by its own entries, newest first. A `###` heading under `##` is reversed inside it.
+- **Entries before the first heading** are reversed among themselves and come after the sections.
+- **Numbers stay as written.** `1.` and `2.` show as 2 then 1.
+- **Breaks stay between the same entries.** A break that would end up at either end is left out.
+- **Periods follow their entries.** If reversing splits a period across sections, it's drawn as one band per part, with a warning.
+- **The intro stays at the top.**
 
 ## Right-to-left languages
 
@@ -156,24 +208,41 @@ Each title reads in the direction of its own text, like every line in Obsidian, 
 | --- | --- |
 | Click the arrow next to a title | Show or hide that event's details |
 | Alt+click (Option+click on a Mac) an arrow | Show or hide the details of every event in the timeline |
+| Click the arrow next to a section heading | Show or hide everything in that section |
+| Alt+click (Option+click on a Mac) a section's arrow | Show or hide every section in the timeline |
+| Click the double arrow on the line, above the first entry | Collapse every event and section in the timeline, or expand them all again if any is collapsed |
 | Click a checkbox on the line | Check or uncheck that task in your note |
 | Click a checkbox in the details | Check or uncheck that task in your note |
 | Click a link or tag | Opens it as usual |
 
-Events you show or hide stay that way while Obsidian is open, even when the note changes, for example after you check a task. Changing the **Collapse details** setting resets them all to the new default.
+Events and sections you show or hide stay that way while Obsidian is open, even when the note changes, for example after you check a task. Each one is remembered by its line, so adding or removing lines inside a timeline, or above it in the note, can return some events to the default. Changing the **Collapse details** setting resets them all to the new default.
 
 Checking a task edits that line of your note. Before changing anything, the plugin checks that the block in the note still matches what's on screen; if the note changed in the meantime, it shows a notice and changes nothing. Tasks inside callouts and embedded notes work too.
 
 Timelines work in Live Preview and Reading view, inside callouts and in embedded notes. In Source mode you see the Markdown.
 
-## Command
+## Commands
 
 **Bullet Timeline: Insert timeline or wrap selection**
 
 - **With a selection:** wraps the selected lines in a `bullet-timeline` block. Partly selected lines are included in full. If the selection contains code fences, a longer fence is used so they stay intact.
 - **Without a selection:** inserts a starter timeline whose first event is labeled with today's date, with the sample title selected so you can type over it.
 
-Assign it a hotkey in **Settings → Hotkeys**.
+**Bullet Timeline: Insert timeline event**
+
+Adds `- YYYY-MM-DD | New event` with today's date, and selects `New event` so you can type over it.
+
+- **Inside a timeline:** the event goes after the entry the cursor is in, after its details, so it never takes over the lines below the cursor. On the options, intro or opening fence, it goes before the first entry. It uses the timeline's indentation and callout prefix (`> `).
+- **Inside a code block in a timeline:** nothing is inserted, and a notice asks you to move the cursor out of it.
+- **Outside a timeline:** the event goes on the cursor's line if it's empty, otherwise on a new line after it.
+
+It always inserts the same line; it doesn't copy the checkbox, number or date format of the bullets around it.
+
+**Bullet Timeline: Expand all details and sections in note** and **Collapse all details and sections in note**
+
+Act on every timeline in the open note, like the double arrow does for one timeline. They're offered only when the note has a timeline.
+
+Assign hotkeys to any of these in **Settings → Hotkeys**.
 
 ## Settings
 
@@ -181,7 +250,7 @@ Assign it a hotkey in **Settings → Hotkeys**.
 
 | Setting | Options | Default |
 | --- | --- | --- |
-| Layout | Labels beside the line (`split`), Labels above the title (`stacked`) | Labels beside the line |
+| Layout | Labels beside the line (`split`), Labels above the title (`stacked`), Events on alternating sides (`alternating`) | Labels beside the line |
 | Collapse details | On or off | Off |
 
 Changing a setting updates every open timeline. To draw timelines right to left, use Obsidian's own **Right-to-left (RTL)** editor setting, or `direction: rtl` in a timeline.
@@ -195,6 +264,8 @@ Timelines use your theme's colors and fonts. To change them, add a [CSS snippet]
 | `--btl-accent` | `var(--color-accent)` | Marker color |
 | `--btl-line-color` | `var(--background-modifier-border)` | Line color |
 | `--btl-line-width` | `2px` | Line thickness |
+| `--btl-line-style` | `solid` | Line style: `solid`, `dashed` or `dotted`. The `line` option sets it |
+| `--btl-break-color` | `var(--text-faint)` | Color of the dots in a [break](#breaks) |
 | `--btl-marker-size` | `0.75em` | Size of the dots |
 | `--btl-rail-width` | `1.6em` | Width of the column holding the line |
 | `--btl-gap` | `0.7em` | Space between the label, the line and the content |
@@ -231,14 +302,19 @@ Classes and attributes for more detailed styling:
 | Class or attribute | Element |
 | --- | --- |
 | `.bullet-timeline` | The whole timeline; has `dir="ltr"` or `dir="rtl"` when the `direction` option is set |
-| `.btl-layout-split`, `.btl-layout-stacked` | The layout in use |
-| `.btl-event`, `.btl-section` | An event or a section |
+| `.bullet-timeline[data-line="dashed"]` | A timeline with the `line` option, by its value |
+| `.bullet-timeline[data-spacing="compact"]` | A timeline with the `spacing` option, by its value |
+| `.btl-layout-split`, `.btl-layout-stacked`, `.btl-layout-alternating` | The layout in use |
+| `[data-side="start"]`, `[data-side="end"]` | An event's side of the line in the alternating layout |
+| `.btl-event`, `.btl-section`, `.btl-break` | An event, a section or a break |
 | `.btl-label`, `.btl-title`, `.btl-details` | Parts of an event |
 | `.btl-marker-dot`, `.btl-marker-number`, `.btl-marker-task`, `.btl-marker-section` | Marker kinds |
 | `[data-task="/"]` | A task event, by its checkbox character |
 | `.btl-period`, `.btl-period-name` | A period's band and its name |
 | `.btl-period[data-color="blue"]` | A period's band, by the color in its `{…}` |
-| `.btl-collapsed` | An event whose details are hidden |
+| `.btl-collapsed` | An event whose details are hidden, or a collapsed section |
+| `.btl-hidden` | An entry hidden inside a collapsed section |
+| `.btl-controls`, `.btl-control` | The row above the first entry, and its expand/collapse-all button |
 
 ### Task states
 
@@ -275,6 +351,7 @@ Every task whose character isn't a space shows as done. To give characters such 
 - **An option has no effect.** Options must be lowercase, on the first lines of the block, before anything else. A wrong value shows a warning, and a misspelled name shows the line as intro text.
 - **My Arabic timeline isn't right to left.** Turn on Obsidian's **Right-to-left (RTL)** editor setting, or add `direction: rtl` to the timeline.
 - **Sub-bullets show up as separate events.** Indent them; only the outermost bullets are events.
+- **A `---` line shows up as text, or disappears with a warning.** Start it at the beginning of the line, alone, between two bullets.
 - **A `:::` line shows up as text.** Start it at the beginning of the line, with exactly three colons, outside any code block.
 - **A period's bullets are spread out.** The period's name is longer than its bullets, so their rows grow to fit it. Shorten the name, or leave it out: `::: {blue}`.
 - **Checking a task shows "Couldn't find this item in the note".** The note changed between rendering and clicking (for example, through sync). Click again once the timeline has refreshed.
@@ -300,12 +377,13 @@ Each file has one job:
 
 | File | Purpose |
 | --- | --- |
-| `src/main.ts` | Registers the code block processor, the command and the settings tab |
-| `src/parser.ts` | Splits a block into options, intro, events, sections and periods. Pure and unit tested |
+| `src/main.ts` | Registers the code block processor, the commands and the settings tab |
+| `src/parser.ts` | Splits a block into options, intro, events, sections, breaks and periods. Pure and unit tested |
+| `src/layout.ts` | Display order, visible entries, period bands and alternating sides. Pure and unit tested |
 | `src/label.ts` | The label rule: the text before the first `\|`. Pure and unit tested |
 | `src/period.ts` | The period line rule: `::: Name {color}` and `:::`. Pure and unit tested |
 | `src/tasks.ts` | Finds task lines and plans safe checkbox edits. Pure and unit tested |
-| `src/insert.ts` | Text for the insert command. Pure and unit tested |
+| `src/insert.ts` | Text for the insert commands. Pure and unit tested |
 | `src/markdown.ts` | Small Markdown helpers: indentation, code fences, escaping. Pure and unit tested |
 | `src/collapse.ts` | Remembers which events you showed or hid |
 | `src/timeline.ts` | Renders a timeline and handles its buttons |

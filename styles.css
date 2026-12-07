@@ -9,6 +9,8 @@
 	--btl-accent: var(--color-accent);
 	--btl-line-color: var(--background-modifier-border);
 	--btl-line-width: 2px;
+	--btl-line-style: solid;
+	--btl-break-color: var(--text-faint);
 	--btl-marker-size: 0.75em;
 	--btl-rail-width: 1.6em;
 	--btl-gap: 0.7em;
@@ -24,6 +26,7 @@
 	--btl-dir: var(--direction, 1);
 	/* The side the line is on: left, or right in right-to-left timelines. */
 	--btl-start: var(--inset-start, left);
+	--btl-end: var(--inset-end, right);
 
 	margin-block: 0.25em 0.75em;
 }
@@ -33,6 +36,7 @@
 .bullet-timeline[dir='ltr'] {
 	--btl-dir: 1;
 	--btl-start: left;
+	--btl-end: right;
 }
 
 /* Obsidian's right-to-left setting only sets CSS `direction` in Reading view, so match it here too. */
@@ -40,6 +44,7 @@
 .markdown-rendered.rtl .bullet-timeline:not([dir]) {
 	--btl-dir: -1;
 	--btl-start: right;
+	--btl-end: left;
 }
 
 /* Titles read in their own direction (dir="auto") but always line up toward the line. */
@@ -84,7 +89,7 @@
 	min-width: 0;
 }
 
-.bullet-timeline .btl-item:not(:last-child) > .btl-content {
+.bullet-timeline .btl-item:not(.btl-last) > .btl-content {
 	padding-bottom: var(--btl-spacing);
 }
 
@@ -122,6 +127,70 @@
 	}
 }
 
+/* ---------- Alternating layout: the line in the middle, events on both sides ---------- */
+
+@supports (grid-template-columns: subgrid) {
+	.bullet-timeline.btl-layout-alternating .btl-list {
+		/* Period bands, the start side, the line, the end side. */
+		grid-template-columns: auto minmax(0, 1fr) var(--btl-rail-width) minmax(0, 1fr);
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-item {
+		grid-column: 2 / -1;
+		grid-template-columns: subgrid;
+		gap: 0;
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-rail {
+		grid-column: 2;
+		grid-row: 1;
+	}
+
+	/* Sections, and events on the end side: content after the line, label before it. */
+	.bullet-timeline.btl-layout-alternating .btl-content {
+		grid-column: 3;
+		grid-row: 1;
+		padding-inline-start: var(--btl-gap);
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-label {
+		grid-column: 1;
+		grid-row: 1;
+		padding-inline-end: var(--btl-gap);
+		text-align: end;
+	}
+
+	/* Events on the start side swap them, and their header hugs the line. */
+	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] > .btl-content {
+		grid-column: 1;
+		padding-inline: 0 var(--btl-gap);
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] > .btl-label {
+		grid-column: 3;
+		padding-inline: var(--btl-gap) 0;
+		text-align: start;
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-header {
+		flex-direction: row-reverse;
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-title {
+		text-align: var(--btl-end);
+	}
+
+	/* Details stay readable, aligned as usual, but sit next to the line like their title. */
+	.bullet-timeline.btl-layout-alternating .btl-details {
+		width: fit-content;
+		max-width: 100%;
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-details {
+		margin-inline-start: auto;
+	}
+}
+
 /* ---------- Line: two segments that stop at the marker's edge ---------- */
 
 .bullet-timeline .btl-rail::before,
@@ -129,8 +198,8 @@
 	content: '';
 	position: absolute;
 	left: calc(50% - var(--btl-line-width) / 2);
-	width: var(--btl-line-width);
-	background-color: var(--btl-line-color);
+	width: 0;
+	border-left: var(--btl-line-width) var(--btl-line-style) var(--btl-line-color);
 }
 
 .bullet-timeline .btl-rail::before {
@@ -143,11 +212,105 @@
 	bottom: 0;
 }
 
-/* The line starts at the first entry and ends at the last; a period band can come before the first entry. */
-.bullet-timeline .btl-item:first-child > .btl-rail::before,
-.bullet-timeline .btl-period:first-child + .btl-item > .btl-rail::before,
-.bullet-timeline .btl-item:last-child > .btl-rail::after {
+/* The line starts at the first visible entry and ends at the last; the renderer marks them. */
+.bullet-timeline .btl-item.btl-first > .btl-rail::before,
+.bullet-timeline .btl-item.btl-last > .btl-rail::after {
 	display: none;
+}
+
+/* Entries hidden by a collapsed section take no row at all. */
+.bullet-timeline .btl-hidden {
+	display: none;
+}
+
+/* A written option wins over a CSS snippet, so every value sets its variable, including the defaults. */
+.bullet-timeline[data-line='solid'] {
+	--btl-line-style: solid;
+}
+
+.bullet-timeline[data-line='dashed'] {
+	--btl-line-style: dashed;
+}
+
+.bullet-timeline[data-line='dotted'] {
+	--btl-line-style: dotted;
+}
+
+.bullet-timeline[data-line='none'] .btl-rail::before,
+.bullet-timeline[data-line='none'] .btl-rail::after {
+	display: none;
+}
+
+/* ---------- Spacing ---------- */
+
+.bullet-timeline[data-spacing='compact'] {
+	--btl-spacing: 0.45em;
+}
+
+.bullet-timeline[data-spacing='normal'] {
+	--btl-spacing: 1em;
+}
+
+.bullet-timeline[data-spacing='relaxed'] {
+	--btl-spacing: 1.6em;
+}
+
+/* ---------- Breaks: a --- line pauses the line around three dots ---------- */
+
+.bullet-timeline .btl-break > .btl-rail {
+	grid-row: 1;
+	height: 2em;
+}
+
+.bullet-timeline .btl-break > .btl-rail::before,
+.bullet-timeline .btl-break > .btl-rail::after {
+	display: none;
+}
+
+.bullet-timeline .btl-break-mark {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 4px;
+	height: 0.9em;
+	background: radial-gradient(circle closest-side, var(--btl-break-color) 90%, transparent) center top / 4px 0.3em
+		repeat-y;
+}
+
+/* ---------- Expand/collapse all: a button on the line above the first entry ---------- */
+
+.bullet-timeline .btl-controls > .btl-rail {
+	grid-row: 1;
+	height: 1.6em;
+}
+
+.bullet-timeline .btl-controls > .btl-rail::before,
+.bullet-timeline .btl-controls > .btl-rail::after {
+	display: none;
+}
+
+.bullet-timeline button.btl-control {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 1.4em;
+	height: 1.4em;
+	padding: 0;
+	color: var(--text-faint);
+	--icon-size: 0.95em;
+}
+
+.bullet-timeline button.btl-control:hover {
+	color: var(--text-muted);
+}
+
+/* Kept in print, but invisible, so the rows of period bands stay the same. */
+@media print {
+	.bullet-timeline .btl-controls {
+		visibility: hidden;
+	}
 }
 
 /* ---------- Markers: a dot, a number, a checkbox, or a section square ---------- */
@@ -306,6 +469,14 @@
 .bullet-timeline .btl-section-body {
 	margin-top: 0.1em;
 	color: var(--text-muted);
+}
+
+.bullet-timeline .btl-section-heading {
+	min-width: 0;
+}
+
+.bullet-timeline .btl-section.btl-collapsed .btl-section-body {
+	display: none;
 }
 
 /* ---------- Periods: a band beside the entries between ::: lines ---------- */

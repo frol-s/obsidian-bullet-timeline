@@ -55,17 +55,50 @@ describe('parseTimeline', () => {
 	});
 
 	it('reads options written exactly as documented, and warns about other values', () => {
-		const parsed = parseTimeline('layout: stacked\ncollapsed: true\ndirection: rtl\n\n- a');
-		expect(parsed.options).toEqual({ layout: 'stacked', collapsed: true, direction: 'rtl' });
+		const parsed = parseTimeline(
+			'layout: stacked\ncollapsed: true\ndirection: rtl\nline: dashed\nspacing: compact\n\n- a',
+		);
+		expect(parsed.options).toEqual({
+			layout: 'stacked',
+			collapsed: true,
+			direction: 'rtl',
+			line: 'dashed',
+			spacing: 'compact',
+		});
 		expect(parsed.warnings).toEqual([]);
 
-		const loose = parseTimeline('layout: Stacked\ncollapsed: yes\ndirection: auto\n- a');
+		const loose = parseTimeline(
+			'layout: Stacked\ncollapsed: yes\ndirection: auto\nline: Solid\nspacing: dense\n- a',
+		);
 		expect(loose.options).toEqual({});
 		expect(loose.warnings).toEqual([
-			'Unknown value "Stacked" for layout. Use "split" or "stacked".',
+			'Unknown value "Stacked" for layout. Use "split", "stacked" or "alternating".',
 			'Unknown value "yes" for collapsed. Use "true" or "false".',
 			'Unknown value "auto" for direction. Use "ltr" or "rtl".',
+			'Unknown value "Solid" for line. Use "solid", "dashed", "dotted" or "none".',
+			'Unknown value "dense" for spacing. Use "compact", "normal" or "relaxed".',
 		]);
+	});
+
+	it('reads the alternating layout', () => {
+		expect(parseTimeline('layout: alternating\n- a').options.layout).toBe('alternating');
+	});
+
+	it('reads the order option and warns about other values', () => {
+		expect(parseTimeline('order: reverse\n- a').options.order).toBe('reverse');
+		expect(parseTimeline('order: normal\n- a').options.order).toBe('normal');
+		expect(parseTimeline('order: newest\n- a').warnings).toEqual([
+			'Unknown value "newest" for order. Use "normal" or "reverse".',
+		]);
+	});
+
+	it('accepts every line and spacing value exactly as written', () => {
+		for (const line of ['solid', 'dashed', 'dotted', 'none']) {
+			expect(parseTimeline(`line: ${line}\n- a`).options.line).toBe(line);
+		}
+		for (const spacing of ['compact', 'normal', 'relaxed']) {
+			expect(parseTimeline(`spacing: ${spacing}\n- a`).options.spacing).toBe(spacing);
+		}
 	});
 
 	it('treats any other line at the top as intro text', () => {
@@ -121,6 +154,55 @@ describe('parseTimeline', () => {
 		expect(parsed.periods).toEqual([{ name: 'Era', color: null, first: 0, last: 0 }]);
 		expect(event).toMatchObject({ details: '- [ ] one\n\n- [ ] two', detailsLine: 2 });
 		expect(taskLinesIn(event.details, event.detailsLine)).toEqual([2, 4]);
+	});
+
+	it('turns a top-level --- line between entries into a break', () => {
+		const parsed = parseTimeline(['- a', '---', '- b', '\t---', '```', '---', '```', '-----', '## Later'].join('\n'));
+		expect(parsed.entries.map((entry) => entry.kind)).toEqual(['event', 'break', 'event', 'break', 'section']);
+		expect(parsed.entries[1]).toEqual({ kind: 'break', line: 1 });
+		expect(parsed.entries[2]).toMatchObject({ details: '---\n```\n---\n```' });
+		expect(parsed.warnings).toEqual([]);
+	});
+
+	it('keeps *** and text after --- as ordinary Markdown', () => {
+		const parsed = parseTimeline(['- a', '***', '--- not a break', '- b'].join('\n'));
+		expect(parsed.entries.map((entry) => entry.kind)).toEqual(['event', 'event']);
+		expect(parsed.entries[0]).toMatchObject({ details: '***\n--- not a break' });
+	});
+
+	it('drops breaks without an entry on both sides, with a warning each', () => {
+		const parsed = parseTimeline(['Intro', '---', '- a', '---', '---', '- b', '---'].join('\n'));
+		expect(parsed.entries.map((entry) => entry.kind)).toEqual(['event', 'break', 'event']);
+		expect(parsed.entries[1]).toEqual({ kind: 'break', line: 3 });
+		expect(parsed.intro).toBe('Intro');
+		expect(parsed.warnings).toEqual([
+			'A "---" break must be between timeline entries.',
+			'A "---" break must be between timeline entries.',
+			'A "---" break must be between timeline entries.',
+		]);
+	});
+
+	it('keeps the text after a break with the entry above, mapped to the same lines', () => {
+		const parsed = parseTimeline(['- a', '\t- [ ] one', '---', '\t- [ ] two', '- b'].join('\n'));
+		const event = parsed.entries[0] as TimelineEvent;
+		expect(event).toMatchObject({ details: '- [ ] one\n\n- [ ] two', detailsLine: 1 });
+		expect(taskLinesIn(event.details, event.detailsLine)).toEqual([1, 3]);
+	});
+
+	it('lets periods cover breaks, and maps them onto the entries that stay', () => {
+		const parsed = parseTimeline(['::: Era', '---', '- a', '---', '- b', ':::', '- c', '::: Gap', '---', '- d'].join('\n'));
+		expect(parsed.entries.map((entry) => entry.kind)).toEqual(['event', 'break', 'event', 'event', 'break', 'event']);
+		expect(parsed.periods).toEqual([
+			{ name: 'Era', color: null, first: 0, last: 2 },
+			{ name: 'Gap', color: null, first: 4, last: 5 },
+		]);
+		expect(parsed.structureLines).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+	});
+
+	it('warns about a period that covers only a break', () => {
+		const parsed = parseTimeline(['- a', '::: Pause', '---', ':::', '- b'].join('\n'));
+		expect(parsed.periods).toEqual([]);
+		expect(parsed.warnings).toEqual(['The period "::: Pause" has no bullets.']);
 	});
 });
 

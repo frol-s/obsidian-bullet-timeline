@@ -25,7 +25,7 @@ Put a bullet list in a code block whose language is `bullet-timeline`. This is t
 ```
 ````
 
-The timeline shows in Live Preview and Reading view. To start one quickly, run **Bullet Timeline: Insert timeline or wrap selection** from the command palette. It inserts a starter timeline, or turns the list you selected into one.
+The timeline shows in Live Preview and Reading view. To start one quickly, run **Bullet Timeline: Insert timeline or wrap selection** from the command palette. It inserts a starter timeline, or turns the list you selected into one. Inside a timeline, **Bullet Timeline: Insert timeline event** adds a new event dated today.
 
 ## Syntax
 
@@ -36,8 +36,9 @@ The timeline shows in Live Preview and Reading view. To start one quickly, run *
 | Lines indented under a bullet | The event's details. Click the arrow to hide or show them |
 | `- [ ] Title` or `- [x] Title` | A checkbox on the line that checks off the task in your note |
 | `1. Title` | A numbered marker |
-| `## Heading` | A section on the line |
+| `## Heading` | A section on the line. Click its arrow to hide what's under it |
 | `::: Name` … `:::` | A [period](#periods) beside the bullets in between |
+| `---` between bullets | A break: a gap in the line, for skipped time |
 | Text before the first bullet | An intro above the timeline |
 
 Nothing is guessed from your text. A bullet has a label only when it has a `|`, and emoji stay part of the title.
@@ -72,6 +73,8 @@ Options on the first lines of a block change that timeline only:
 ```bullet-timeline
 layout: stacked
 collapsed: true
+line: dashed
+spacing: compact
 - 2024-01-15 | Kickoff
 	- Met the team
 ```
@@ -79,11 +82,14 @@ collapsed: true
 
 | Option | Values |
 | --- | --- |
-| `layout` | `split` (default) puts labels beside the line. `stacked` puts them above the titles |
+| `layout` | `split` (default) puts labels beside the line. `stacked` puts them above the titles. `alternating` puts the line in the middle, with events on alternating sides |
 | `collapsed` | `true` starts with the details hidden. `false` (default) shows them |
 | `direction` | `ltr` or `rtl`. Without it, a timeline follows the note's direction |
+| `line` | `solid` (default), `dashed`, `dotted` or `none` |
+| `spacing` | `compact`, `normal` (default) or `relaxed` |
+| `order` | `reverse` shows the newest entry first. `normal` (default) keeps the order you wrote |
 
-You can change the defaults for `layout` and `collapsed` in **Settings → Bullet Timeline**.
+You can change the defaults for `layout` and `collapsed` in **Settings → Bullet Timeline**. The [examples](docs/examples.md) show every `line` and `spacing` value in use.
 
 ## Right-to-left languages
 
@@ -119,17 +125,17 @@ The [reference](docs/reference.md#styling) lists every variable and class.
 
 ## Installation
 
-The plugin isn't in the Community plugins directory yet, so install it by hand:
+Install **Bullet Timeline** from Obsidian's **Community plugins** directory.
 
-1. In this repository, run `npm install`, then `npm run build`.
-2. Copy `main.js`, `manifest.json` and `styles.css` into `<your vault>/.obsidian/plugins/bullet-timeline/`. `npm run deploy -- "/path/to/vault"` does that for you.
-3. In Obsidian, open **Settings → Community plugins**, click the refresh icon next to **Installed plugins**, and turn on **Bullet Timeline**.
+Developers can run `npm install`, then `npm run build`. To test a build locally, copy `main.js`,
+`manifest.json` and `styles.css` into `<your vault>/.obsidian/plugins/bullet-timeline/`.
+`npm run deploy -- "/path/to/vault"` does that copy for you.
 
 Requires Obsidian 1.5.8 or newer. The plugin doesn't use desktop-only features, so it loads on mobile too.
 
 ## Learn more
 
-- **[Examples](docs/examples.md):** six timelines to copy, from a project roadmap to a recipe.
+- **[Examples](docs/examples.md):** seven timelines to copy, covering every layout, option and kind of entry.
 - **[Reference](docs/reference.md):** every rule and setting, styling, troubleshooting and development.
 
 ## License
