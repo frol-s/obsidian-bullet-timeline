@@ -87,7 +87,7 @@ spacing: compact
 | `line` | `solid` (default), `dashed`, `dotted` or `none` |
 | `spacing` | `compact`, `normal` (default) or `relaxed` |
 
-You can change the defaults for `layout` and `collapsed` in **Settings → Bullet Timeline**.
+You can change the defaults for `layout` and `collapsed` in **Settings → Bullet Timeline**. The [examples](docs/examples.md) show every `line` and `spacing` value in use.
 
 ## Right-to-left languages
 

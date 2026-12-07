@@ -5,9 +5,11 @@ Six timelines to copy into a note and adapt. The [README](../README.md) explains
 - [Project roadmap](#project-roadmap): sections, tasks, compact spacing and a dashed line
 - [World history](#world-history): eras as colored periods
 - [Trip itinerary](#trip-itinerary): a period for each city
-- [Daily schedule](#daily-schedule): times as labels, in the dark theme
-- [Recipe](#recipe): numbered steps and an intro
+- [Daily schedule](#daily-schedule): times as labels and no line, in the dark theme
+- [Recipe](#recipe): numbered steps, an intro, a dotted line and relaxed spacing
 - [Arabic history](#arabic-history): right to left
+
+Examples without `line` or `spacing` use the defaults, `line: solid` and `spacing: normal`.
 
 ## Project roadmap
 
@@ -31,7 +33,7 @@ spacing: compact
 ```
 ````
 
-<img src="images/roadmap.png" alt="A stacked roadmap with a dashed line, compact spacing, Q1 and Q2 headings, checked and open tasks, and dates above the titles" width="292">
+<img src="images/roadmap.png" alt="A stacked roadmap with a dashed line, compact spacing, Q1 and Q2 headings, checked and open tasks, and dates above the titles" width="275">
 
 ## World history
 
@@ -79,10 +81,11 @@ A period for each city, and each day's plans in its details.
 
 ## Daily schedule
 
-Times as labels, and a task to check off at the end of the day. Timelines use your theme's colors; this one is in Obsidian's dark theme.
+Times as labels, a task to check off at the end of the day, and `line: none` for a plain agenda without the line. Timelines use your theme's colors; this one is in Obsidian's dark theme.
 
 ````markdown
 ```bullet-timeline
+line: none
 - 08:30 | Breakfast
 - 09:00 | Standup
 - 10:30 | Design review
@@ -93,14 +96,16 @@ Times as labels, and a task to check off at the end of the day. Timelines use yo
 ```
 ````
 
-<img src="images/schedule.png" alt="A day's agenda with times as labels, in the dark theme" width="373">
+<img src="images/schedule.png" alt="A day's agenda with times as labels and no line between the markers, in the dark theme" width="373">
 
 ## Recipe
 
-Numbered bullets get numbered markers, and the text before the first bullet becomes an intro.
+Numbered bullets get numbered markers, and the text before the first bullet becomes an intro. `line: dotted` draws a lighter line, and `spacing: relaxed` gives each step more room.
 
 ````markdown
 ```bullet-timeline
+line: dotted
+spacing: relaxed
 Pancakes for four.
 
 1. Mix the dry ingredients
@@ -114,7 +119,7 @@ Pancakes for four.
 ```
 ````
 
-<img src="images/recipe.png" alt="Five numbered recipe steps below an intro line" width="441">
+<img src="images/recipe.png" alt="Five numbered recipe steps below an intro line, joined by a dotted line with relaxed spacing" width="441">
 
 ## Arabic history
 
