@@ -1,7 +1,7 @@
-import { type Editor, type EditorPosition, Plugin } from 'obsidian';
+import { type Editor, type EditorPosition, Notice, Plugin } from 'obsidian';
 import { CollapseMemory } from './collapse';
 import { CODE_BLOCK_LANGUAGE } from './constants';
-import { isoDate, timelineTemplate, wrapInTimeline } from './insert';
+import { isoDate, planEventInsert, timelineTemplate, wrapInTimeline } from './insert';
 import { BulletTimelineSettingTab, type BulletTimelineSettings, DEFAULT_SETTINGS, sanitizeSettings } from './settings';
 import { TimelineRenderChild } from './timeline';
 
@@ -21,6 +21,12 @@ export default class BulletTimelinePlugin extends Plugin {
 			id: 'insert-timeline',
 			name: 'Insert timeline or wrap selection',
 			editorCallback: (editor) => this.insertTimeline(editor),
+		});
+
+		this.addCommand({
+			id: 'insert-event',
+			name: 'Insert timeline event',
+			editorCallback: (editor) => this.insertEvent(editor),
 		});
 
 		this.addCommand({
@@ -65,6 +71,17 @@ export default class BulletTimelinePlugin extends Plugin {
 		if (!timelines.length) return false;
 		if (!checking) timelines.forEach((timeline) => timeline.setAllCollapsed(collapsed));
 		return true;
+	}
+
+	private insertEvent(editor: Editor): void {
+		const plan = planEventInsert(editor.getValue().split('\n'), editor.getCursor().line, isoDate(new Date()));
+		if (plan.kind === 'in-code') {
+			new Notice('Move the cursor outside the fenced code before inserting a timeline event.');
+			return;
+		}
+		const { from, to, text, select } = plan.edit;
+		editor.replaceRange(text, from, to);
+		editor.setSelection({ line: select.line, ch: select.from }, { line: select.line, ch: select.to });
 	}
 
 	private insertTimeline(editor: Editor): void {

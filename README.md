@@ -25,7 +25,7 @@ Put a bullet list in a code block whose language is `bullet-timeline`. This is t
 ```
 ````
 
-The timeline shows in Live Preview and Reading view. To start one quickly, run **Bullet Timeline: Insert timeline or wrap selection** from the command palette. It inserts a starter timeline, or turns the list you selected into one.
+The timeline shows in Live Preview and Reading view. To start one quickly, run **Bullet Timeline: Insert timeline or wrap selection** from the command palette. It inserts a starter timeline, or turns the list you selected into one. Inside a timeline, **Bullet Timeline: Insert timeline event** adds a new event dated today.
 
 ## Syntax
 

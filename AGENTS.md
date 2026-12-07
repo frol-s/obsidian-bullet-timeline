@@ -36,12 +36,12 @@ Never:
 
 | Path | Job |
 | --- | --- |
-| `src/main.ts` | Registers the `bullet-timeline` code block processor, the command and the settings tab |
+| `src/main.ts` | Registers the `bullet-timeline` code block processor, the commands and the settings tab |
 | `src/parser.ts` | Pure: turns block text into options, intro, entries (events, sections and breaks), periods and warnings |
 | `src/layout.ts` | Pure: display order, which entries are visible, period bands and alternating sides |
 | `src/label.ts`, `src/period.ts` | Pure: one syntax rule each, `label \| title` and `::: Name {color}` |
 | `src/tasks.ts` | Pure: finds task lines and plans checkbox edits that apply only if the note still matches |
-| `src/insert.ts`, `src/markdown.ts` | Pure: text for the insert command, and Markdown helpers for indentation, fences and escaping |
+| `src/insert.ts`, `src/markdown.ts` | Pure: text for the insert commands, and Markdown helpers for indentation, fences and escaping |
 | `src/collapse.ts` | Remembers which events the user showed or hid |
 | `src/timeline.ts` | Renders a parsed timeline and handles its buttons |
 | `src/settings.ts` | The `layout` and `collapsed` settings and the settings tab |

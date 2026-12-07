@@ -228,6 +228,16 @@ Timelines work in Live Preview and Reading view, inside callouts and in embedded
 - **With a selection:** wraps the selected lines in a `bullet-timeline` block. Partly selected lines are included in full. If the selection contains code fences, a longer fence is used so they stay intact.
 - **Without a selection:** inserts a starter timeline whose first event is labeled with today's date, with the sample title selected so you can type over it.
 
+**Bullet Timeline: Insert timeline event**
+
+Adds `- YYYY-MM-DD | New event` with today's date, and selects `New event` so you can type over it.
+
+- **Inside a timeline:** the event goes after the entry the cursor is in, after its details, so it never takes over the lines below the cursor. On the options, intro or opening fence, it goes before the first entry. It uses the timeline's indentation and callout prefix (`> `).
+- **Inside a code block in a timeline:** nothing is inserted, and a notice asks you to move the cursor out of it.
+- **Outside a timeline:** the event goes on the cursor's line if it's empty, otherwise on a new line after it.
+
+It always inserts the same line; it doesn't copy the checkbox, number or date format of the bullets around it.
+
 **Bullet Timeline: Expand all details and sections in note** and **Collapse all details and sections in note**
 
 Act on every timeline in the open note, like the double arrow does for one timeline. They're offered only when the note has a timeline.
@@ -367,13 +377,13 @@ Each file has one job:
 
 | File | Purpose |
 | --- | --- |
-| `src/main.ts` | Registers the code block processor, the command and the settings tab |
+| `src/main.ts` | Registers the code block processor, the commands and the settings tab |
 | `src/parser.ts` | Splits a block into options, intro, events, sections, breaks and periods. Pure and unit tested |
 | `src/layout.ts` | Display order, visible entries, period bands and alternating sides. Pure and unit tested |
 | `src/label.ts` | The label rule: the text before the first `\|`. Pure and unit tested |
 | `src/period.ts` | The period line rule: `::: Name {color}` and `:::`. Pure and unit tested |
 | `src/tasks.ts` | Finds task lines and plans safe checkbox edits. Pure and unit tested |
-| `src/insert.ts` | Text for the insert command. Pure and unit tested |
+| `src/insert.ts` | Text for the insert commands. Pure and unit tested |
 | `src/markdown.ts` | Small Markdown helpers: indentation, code fences, escaping. Pure and unit tested |
 | `src/collapse.ts` | Remembers which events you showed or hid |
 | `src/timeline.ts` | Renders a timeline and handles its buttons |
