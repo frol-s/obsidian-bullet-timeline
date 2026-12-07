@@ -23,6 +23,17 @@ export default class BulletTimelinePlugin extends Plugin {
 			editorCallback: (editor) => this.insertTimeline(editor),
 		});
 
+		this.addCommand({
+			id: 'expand-all',
+			name: 'Expand all details and sections in note',
+			checkCallback: (checking) => this.setAllCollapsed(false, checking),
+		});
+		this.addCommand({
+			id: 'collapse-all',
+			name: 'Collapse all details and sections in note',
+			checkCallback: (checking) => this.setAllCollapsed(true, checking),
+		});
+
 		this.addSettingTab(new BulletTimelineSettingTab(this.app, this));
 	}
 
@@ -45,6 +56,15 @@ export default class BulletTimelinePlugin extends Plugin {
 
 	private refreshTimelines(): void {
 		for (const timeline of this.timelines) timeline.render();
+	}
+
+	/** Acts on every rendered timeline of the active note; the command is offered only when there is one. */
+	private setAllCollapsed(collapsed: boolean, checking: boolean): boolean {
+		const path = this.app.workspace.getActiveFile()?.path;
+		const timelines = [...this.timelines].filter((timeline) => timeline.sourcePath === path);
+		if (!timelines.length) return false;
+		if (!checking) timelines.forEach((timeline) => timeline.setAllCollapsed(collapsed));
+		return true;
 	}
 
 	private insertTimeline(editor: Editor): void {

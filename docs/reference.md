@@ -15,7 +15,7 @@ Every rule, setting and styling hook, plus notes for developers. For a short int
   - [Reverse order](#reverse-order)
 - [Right-to-left languages](#right-to-left-languages)
 - [Using a timeline](#using-a-timeline)
-- [Command](#command)
+- [Commands](#commands)
 - [Settings](#settings)
 - [Styling](#styling)
 - [Troubleshooting](#troubleshooting)
@@ -210,6 +210,7 @@ Each title reads in the direction of its own text, like every line in Obsidian, 
 | Alt+click (Option+click on a Mac) an arrow | Show or hide the details of every event in the timeline |
 | Click the arrow next to a section heading | Show or hide everything in that section |
 | Alt+click (Option+click on a Mac) a section's arrow | Show or hide every section in the timeline |
+| Click the double arrow on the line, above the first entry | Collapse every event and section in the timeline, or expand them all again if any is collapsed |
 | Click a checkbox on the line | Check or uncheck that task in your note |
 | Click a checkbox in the details | Check or uncheck that task in your note |
 | Click a link or tag | Opens it as usual |
@@ -220,14 +221,18 @@ Checking a task edits that line of your note. Before changing anything, the plug
 
 Timelines work in Live Preview and Reading view, inside callouts and in embedded notes. In Source mode you see the Markdown.
 
-## Command
+## Commands
 
 **Bullet Timeline: Insert timeline or wrap selection**
 
 - **With a selection:** wraps the selected lines in a `bullet-timeline` block. Partly selected lines are included in full. If the selection contains code fences, a longer fence is used so they stay intact.
 - **Without a selection:** inserts a starter timeline whose first event is labeled with today's date, with the sample title selected so you can type over it.
 
-Assign it a hotkey in **Settings → Hotkeys**.
+**Bullet Timeline: Expand all details and sections in note** and **Collapse all details and sections in note**
+
+Act on every timeline in the open note, like the double arrow does for one timeline. They're offered only when the note has a timeline.
+
+Assign hotkeys to any of these in **Settings → Hotkeys**.
 
 ## Settings
 
@@ -299,6 +304,7 @@ Classes and attributes for more detailed styling:
 | `.btl-period[data-color="blue"]` | A period's band, by the color in its `{…}` |
 | `.btl-collapsed` | An event whose details are hidden, or a collapsed section |
 | `.btl-hidden` | An entry hidden inside a collapsed section |
+| `.btl-controls`, `.btl-control` | The row above the first entry, and its expand/collapse-all button |
 
 ### Task states
 

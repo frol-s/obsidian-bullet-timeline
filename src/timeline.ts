@@ -30,6 +30,8 @@ interface ListView {
 	list: HTMLElement;
 	items: Map<number, HTMLElement>;
 	bands: Map<string, HTMLElement>;
+	/** The expand/collapse-all button, when there's anything to collapse. */
+	control: HTMLElement | null;
 }
 
 /** An arrow that shows or hides an event's details or a section's content. */
@@ -128,8 +130,38 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 			}
 			else items.set(index, this.renderBreak(list));
 		}
-		this.view = { parsed, display, runs, list, items, bands: new Map() };
+		const control = this.toggles.length ? this.renderControl(list) : null;
+		this.view = { parsed, display, runs, list, items, bands: new Map(), control };
 		this.sync();
+	}
+
+	get sourcePath(): string {
+		return this.ctx.sourcePath;
+	}
+
+	/** Shows or hides the details of every event and the content of every section. */
+	setAllCollapsed(collapsed: boolean): void {
+		for (const toggle of this.toggles) toggle.set(collapsed);
+		this.sync();
+	}
+
+	/**
+	 * A button on the line above the first entry that expands everything when anything is collapsed, and
+	 * collapses everything otherwise. It takes the first grid row, so `sync()` places bands one row lower.
+	 */
+	private renderControl(list: HTMLElement): HTMLElement {
+		const row = createDiv({ cls: 'btl-item btl-controls' });
+		list.prepend(row);
+		const button = row.createDiv({ cls: 'btl-rail' }).createEl('button', {
+			cls: 'btl-control clickable-icon',
+			attr: { type: 'button' },
+		});
+		button.addEventListener('click', (evt) => {
+			evt.preventDefault();
+			evt.stopPropagation();
+			this.setAllCollapsed(!this.toggles.some((toggle) => toggle.item.hasClass('btl-collapsed')));
+		});
+		return button;
 	}
 
 	/** Shows the visible entries, marks where the line starts and ends, and places the period bands. */
@@ -148,6 +180,14 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		view.items.get(layout.visible[0] ?? -1)?.addClass('btl-first');
 		view.items.get(layout.visible[layout.visible.length - 1] ?? -1)?.addClass('btl-last');
 
+		if (view.control) {
+			const expand = this.toggles.some((toggle) => toggle.item.hasClass('btl-collapsed'));
+			setIcon(view.control, expand ? 'chevrons-up-down' : 'chevrons-down-up');
+			const action = expand ? 'Expand' : 'Collapse';
+			view.control.setAttr('aria-label', `${action} all details and sections in this timeline`);
+		}
+
+		const offset = view.control ? 1 : 0;
 		for (const band of view.bands.values()) band.detach();
 		for (const band of layout.bands) {
 			const period = view.parsed.periods[band.period];
@@ -156,7 +196,10 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 			const key = `${band.period}:${band.fragment}`;
 			const el = view.bands.get(key) ?? this.renderPeriod(period);
 			view.bands.set(key, el);
-			el.setCssProps({ '--btl-period-start': String(band.rowStart), '--btl-period-end': String(band.rowEnd) });
+			el.setCssProps({
+				'--btl-period-start': String(band.rowStart + offset),
+				'--btl-period-end': String(band.rowEnd + offset),
+			});
 			// Placed before its first entry so it's read first; the grid rows put it beside its entries.
 			view.list.insertBefore(el, item);
 		}

@@ -275,6 +275,41 @@
 		repeat-y;
 }
 
+/* ---------- Expand/collapse all: a button on the line above the first entry ---------- */
+
+.bullet-timeline .btl-controls > .btl-rail {
+	grid-row: 1;
+	height: 1.6em;
+}
+
+.bullet-timeline .btl-controls > .btl-rail::before,
+.bullet-timeline .btl-controls > .btl-rail::after {
+	display: none;
+}
+
+.bullet-timeline button.btl-control {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 1.4em;
+	height: 1.4em;
+	padding: 0;
+	color: var(--text-faint);
+	--icon-size: 0.95em;
+}
+
+.bullet-timeline button.btl-control:hover {
+	color: var(--text-muted);
+}
+
+/* Kept in print, but invisible, so the rows of period bands stay the same. */
+@media print {
+	.bullet-timeline .btl-controls {
+		visibility: hidden;
+	}
+}
+
 /* ---------- Markers: a dot, a number, a checkbox, or a section square ---------- */
 
 .bullet-timeline .btl-item {
