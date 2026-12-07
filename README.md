@@ -135,8 +135,7 @@ Requires Obsidian 1.5.8 or newer. The plugin doesn't use desktop-only features, 
 
 ## Learn more
 
-- **[Examples](docs/examples.md):** six timelines to copy, including layouts and options like the ones in
-  this README.
+- **[Examples](docs/examples.md):** seven timelines to copy, covering every layout, option and kind of entry.
 - **[Reference](docs/reference.md):** every rule and setting, styling, troubleshooting and development.
 
 ## License

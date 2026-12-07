@@ -1,20 +1,21 @@
 # Bullet Timeline examples
 
-Six timelines to copy into a note and adapt. The [README](../README.md) explains the syntax, and the [reference](reference.md) has every rule.
+Seven timelines to copy into a note and adapt. The [README](../README.md) explains the syntax, and the [reference](reference.md) has every rule.
 
-- [Project roadmap](#project-roadmap): sections, tasks, compact spacing and a dashed line
-- [World history](#world-history): eras as colored periods
+- [Project roadmap](#project-roadmap): sections you can collapse, tasks, compact spacing and a dashed line
+- [World history](#world-history): eras as colored periods, with events on alternating sides
 - [Trip itinerary](#trip-itinerary): a period for each city
 - [Daily schedule](#daily-schedule): times as labels and no line
 - [Recipe](#recipe): numbered steps, an intro, a dotted line and relaxed spacing
 - [Arabic history](#arabic-history): right to left
+- [Changelog](#changelog): newest first, with a break for a long pause
 
-Examples without `line` or `spacing` use the defaults, `line: solid` and `spacing: normal`.
+Examples without `line`, `spacing` or `order` use the defaults: `line: solid`, `spacing: normal` and `order: normal`. Every timeline with details or collapsible sections gets a double arrow on its line, above the first entry, that collapses or expands everything at once.
 
 ## Project roadmap
 
 Headings group the work by quarter, checkboxes track what's done, `layout: stacked` puts each date above its
-title, `spacing: compact` tightens the rows, and `line: dashed` makes the rail less prominent.
+title, `spacing: compact` tightens the rows, and `line: dashed` makes the rail less prominent. Click a quarter's arrow to hide everything in it.
 
 ````markdown
 ```bullet-timeline
@@ -33,14 +34,15 @@ spacing: compact
 ```
 ````
 
-<img src="images/roadmap.png" alt="A stacked roadmap with a dashed line, compact spacing, Q1 and Q2 headings, checked and open tasks, and dates above the titles" width="275">
+<img src="images/roadmap.png" alt="A stacked roadmap with a dashed line, compact spacing, Q1 and Q2 headings with arrows to collapse them, checked and open tasks, and dates above the titles" width="275">
 
 ## World history
 
-Periods mark the eras, each in its own color. Labels can be dates in any format.
+Periods mark the eras, each in its own color, and `layout: alternating` puts the line in the middle with events on either side. Labels can be dates in any format.
 
 ````markdown
 ```bullet-timeline
+layout: alternating
 ::: Antiquity {orange}
 - c. 3000 BC | Writing appears in Mesopotamia
 - 776 BC | First Olympic Games
@@ -56,7 +58,7 @@ Periods mark the eras, each in its own color. Labels can be dates in any format.
 ```
 ````
 
-<img src="images/history.png" alt="World history in three colored eras: Antiquity, Middle Ages and Modern era" width="433">
+<img src="images/history.png" alt="World history in three colored eras: Antiquity, Middle Ages and Modern era, with events on alternating sides of a central line" width="671">
 
 ## Trip itinerary
 
@@ -139,3 +141,22 @@ direction: rtl
 ````
 
 <img src="images/arabic-history.png" alt="An Arabic timeline drawn right to left, with a green band for the Abbasid era on the right" width="296">
+
+## Changelog
+
+`order: reverse` shows the newest release first, without reordering the note. The `---` break marks a long pause between releases.
+
+````markdown
+```bullet-timeline
+order: reverse
+- v1.0 | First release
+	- Import from CSV
+- v1.1 | Dark mode
+---
+- v2.0 | New sync engine
+	- Works offline
+- v2.1 | Shared workspaces
+```
+````
+
+<img src="images/changelog.png" alt="A changelog with the newest release first, v2.1 down to v1.0, and a break of three dots between v2.0 and v1.1" width="258">

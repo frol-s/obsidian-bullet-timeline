@@ -15,12 +15,12 @@ This plan covers the selected improvements for **Bullet Timeline** while adherin
 | 0 | Fix collapse state key collisions | State / Renderer | Prerequisite for section collapse & reverse order | Done |
 | 6 | Line style option (`line:`) | Parser, Renderer, CSS | Independent | Done |
 | 7 | Compact / dense spacing option (`spacing:`) | Parser, Renderer, CSS | Independent | Done |
-| 8 | Explicit gap / break marker (`---`) | Parser, Renderer, CSS | Interacts with periods, `:first-child`/`:last-child`, `order` | |
-| 1 | Reverse order (`order: reverse`) | Parser / Renderer | Interacts with periods, sections, breaks, task line mapping | |
-| 4 | Section-level collapsing (and its periods) | CollapseMemory, Renderer, CSS | Depends on Item 0; interacts with periods & row indices | |
-| 5 | Alternating layout (`layout: alternating`) | Parser, Settings, Renderer, CSS | Interacts with periods, sections, breaks, RTL | |
-| 9 | Expand all / Collapse all controls and commands | Renderer / Commands, CSS | Depends on Item 4 | |
-| 10 | Quick-insert event command | `insert.ts`, `main.ts` | Independent | |
+| 8 | Explicit gap / break marker (`---`) | Parser, Renderer, CSS | Interacts with periods, `:first-child`/`:last-child`, `order` | Done |
+| 1 | Reverse order (`order: reverse`) | Parser / Renderer | Interacts with periods, sections, breaks, task line mapping | Done |
+| 4 | Section-level collapsing (and its periods) | CollapseMemory, Renderer, CSS | Depends on Item 0; interacts with periods & row indices | Done |
+| 5 | Alternating layout (`layout: alternating`) | Parser, Settings, Renderer, CSS | Interacts with periods, sections, breaks, RTL | Done |
+| 9 | Expand all / Collapse all controls and commands | Renderer / Commands, CSS | Depends on Item 4 | Done |
+| 10 | Quick-insert event command | `insert.ts`, `main.ts` | Independent | Done |
 
 Implementing in this order keeps each PR/step small, testable, and easy to screenshot-verify in Obsidian without regressions.
 
@@ -298,9 +298,11 @@ Add a third layout where the timeline rail sits in the center and events alterna
 Make toggling all details and sections discoverable on mobile and without needing `Alt+click`.
 
 ### Confirmed Behavior
-- **Inline control:** Render a subtle icon-only button in `.btl-controls` at the top corner of
-  `.bullet-timeline` whenever the timeline has at least one collapsible event or collapsible section. Hide
-  it in print with `@media print`.
+- **Inline control:** Render a subtle icon-only button in `.btl-controls` whenever the timeline has at
+  least one collapsible event or collapsible section. *Refined during implementation:* it sits on the line,
+  in its own first grid row above the first entry, so it follows the line in every layout and in RTL without
+  widening the timeline; period bands are offset by that row. In print it's kept invisible
+  (`visibility: hidden`) so the rows of period bands don't shift.
   - If any event detail or section is collapsed, the button expands all; otherwise it collapses all.
   - Its label states the exact action and the scope: `Expand all details and sections in this timeline` or
     `Collapse all details and sections in this timeline`.
@@ -351,8 +353,11 @@ Allow inserting a new timeline event quickly when the cursor is already inside a
 
 ### Confirmed Behavior
 - When the cursor is inside a normal line of an existing `bullet-timeline` block, **Insert timeline event**
-  inserts on a new line immediately after the cursor line, at the block's top-level bullet indent plus any
-  callout/blockquote prefix, with `New event` selected.
+  inserts after the entry the cursor is in (after its details, before the next top-level bullet, heading,
+  `:::` or `---` line), at the block's top-level bullet indent plus any callout/blockquote prefix, with
+  `New event` selected. *Refined during implementation:* inserting directly after the cursor line would
+  turn the remaining details below the cursor into the new event's details. On the options, intro or
+  opening fence, the event goes before the first entry.
 - When the cursor is inside a nested fenced block in event details, insert nothing and show:
   `Move the cursor outside the fenced code before inserting a timeline event.` This avoids silently adding
   source that the parser cannot see as an event.
