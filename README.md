@@ -38,6 +38,7 @@ The timeline shows in Live Preview and Reading view. To start one quickly, run *
 | `1. Title` | A numbered marker |
 | `## Heading` | A section on the line |
 | `::: Name` … `:::` | A [period](#periods) beside the bullets in between |
+| `---` between bullets | A break: a gap in the line, for skipped time |
 | Text before the first bullet | An intro above the timeline |
 
 Nothing is guessed from your text. A bullet has a label only when it has a `|`, and emoji stay part of the title.

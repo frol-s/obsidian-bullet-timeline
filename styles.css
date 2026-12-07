@@ -10,6 +10,7 @@
 	--btl-line-color: var(--background-modifier-border);
 	--btl-line-width: 2px;
 	--btl-line-style: solid;
+	--btl-break-color: var(--text-faint);
 	--btl-marker-size: 0.75em;
 	--btl-rail-width: 1.6em;
 	--btl-gap: 0.7em;
@@ -181,6 +182,29 @@
 
 .bullet-timeline[data-spacing='relaxed'] {
 	--btl-spacing: 1.6em;
+}
+
+/* ---------- Breaks: a --- line pauses the line around three dots ---------- */
+
+.bullet-timeline .btl-break > .btl-rail {
+	grid-row: 1;
+	height: 2em;
+}
+
+.bullet-timeline .btl-break > .btl-rail::before,
+.bullet-timeline .btl-break > .btl-rail::after {
+	display: none;
+}
+
+.bullet-timeline .btl-break-mark {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 4px;
+	height: 0.9em;
+	background: radial-gradient(circle closest-side, var(--btl-break-color) 90%, transparent) center top / 4px 0.3em
+		repeat-y;
 }
 
 /* ---------- Markers: a dot, a number, a checkbox, or a section square ---------- */

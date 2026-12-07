@@ -81,7 +81,8 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 			const period = periodStarts.get(index);
 			if (period) this.renderPeriod(list, period);
 			if (entry.kind === 'event') this.renderEvent(list, entry, collapsedByDefault, blockLine);
-			else this.renderSection(list, entry);
+			else if (entry.kind === 'section') this.renderSection(list, entry);
+			else this.renderBreak(list);
 		});
 	}
 
@@ -172,6 +173,12 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		if (section.body) {
 			void this.renderBlock(section.body, section.bodyLine, content.createDiv({ cls: 'btl-section-body' }));
 		}
+	}
+
+	/** A `---` line: the line pauses around three dots. */
+	private renderBreak(list: HTMLElement): void {
+		const item = list.createDiv({ cls: 'btl-item btl-break btl-kind-break', attr: { role: 'separator' } });
+		item.createDiv({ cls: 'btl-rail' }).createSpan({ cls: 'btl-break-mark', attr: { 'aria-hidden': 'true' } });
 	}
 
 	/** The item gets a `btl-kind-*` class so the line can stop at the marker's edge. */

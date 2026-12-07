@@ -9,6 +9,7 @@ Every rule, setting and styling hook, plus notes for developers. For a short int
 - [Markers](#markers)
 - [Sections and intro text](#sections-and-intro-text)
 - [Periods](#periods)
+- [Breaks](#breaks)
 - [Options](#options)
 - [Right-to-left languages](#right-to-left-languages)
 - [Using a timeline](#using-a-timeline)
@@ -31,10 +32,11 @@ Every part of a timeline comes from one rule:
 | A heading, `#` to `######` | A [section](#sections-and-intro-text) on the line |
 | A `::: Name` line | The start of a [period](#periods): a colored band beside the bullets that follow |
 | A `:::` line on its own | The end of the current period |
+| A `---` line between bullets | A [break](#breaks): a gap in the line |
 | Lines before the first bullet or heading | An intro above the timeline |
 | [Option](#options) lines at the very top | Settings for this timeline |
 
-The rules don't affect each other: a label never changes the marker, the marker never changes the title, a period never changes the bullets it covers, and an option only changes what it names. Nothing is guessed from your text.
+The rules don't affect each other: a label never changes the marker, the marker never changes the title, a period or break never changes the bullets around it, and an option only changes what it names. Nothing is guessed from your text.
 
 - **Top-level bullets** are the outermost ones, normally not indented at all. Indent sub-bullets with a tab or spaces, as usual in Markdown.
 - **Details can be any Markdown**: nested bullets, paragraphs, quotes, tables, code blocks, images, embeds, links, tags and checkboxes. Obsidian renders them, so they look like the rest of your note.
@@ -121,6 +123,25 @@ A `::: Name` line starts a period, and the next `:::` line ends it. A `:::` line
 
 A warning above the timeline points out a color that isn't listed, a period without bullets, or a `:::` with no period to end. In right-to-left timelines, the bands are on the right and their names read downward.
 
+## Breaks
+
+A `---` line between two bullets draws a break: the line pauses around three dots, to show skipped time.
+
+````markdown
+```bullet-timeline
+- 2019 | Founded
+- 2020 | First hire
+---
+- 2023 | Series A
+```
+````
+
+- **A break is exactly `---`, or more hyphens, alone on its line.** `***`, `___` and `--- text` stay ordinary text.
+- **It starts at the beginning of the line**, like a top-level bullet. An indented one, or one inside a code block, is ordinary text.
+- **It must be between two bullets or headings.** A break at the start or end of the timeline, or right after another break, shows a warning and is left out.
+- **A break doesn't change where text belongs.** Lines after it still belong to the bullet above, as with `:::` lines.
+- **Periods can cover breaks.** A band beside a break spans its row too.
+
 ## Options
 
 Options go on the first lines of the block, before anything else, one per line:
@@ -200,6 +221,7 @@ Timelines use your theme's colors and fonts. To change them, add a [CSS snippet]
 | `--btl-line-color` | `var(--background-modifier-border)` | Line color |
 | `--btl-line-width` | `2px` | Line thickness |
 | `--btl-line-style` | `solid` | Line style: `solid`, `dashed` or `dotted`. The `line` option sets it |
+| `--btl-break-color` | `var(--text-faint)` | Color of the dots in a [break](#breaks) |
 | `--btl-marker-size` | `0.75em` | Size of the dots |
 | `--btl-rail-width` | `1.6em` | Width of the column holding the line |
 | `--btl-gap` | `0.7em` | Space between the label, the line and the content |
@@ -239,7 +261,7 @@ Classes and attributes for more detailed styling:
 | `.bullet-timeline[data-line="dashed"]` | A timeline with the `line` option, by its value |
 | `.bullet-timeline[data-spacing="compact"]` | A timeline with the `spacing` option, by its value |
 | `.btl-layout-split`, `.btl-layout-stacked` | The layout in use |
-| `.btl-event`, `.btl-section` | An event or a section |
+| `.btl-event`, `.btl-section`, `.btl-break` | An event, a section or a break |
 | `.btl-label`, `.btl-title`, `.btl-details` | Parts of an event |
 | `.btl-marker-dot`, `.btl-marker-number`, `.btl-marker-task`, `.btl-marker-section` | Marker kinds |
 | `[data-task="/"]` | A task event, by its checkbox character |
@@ -282,6 +304,7 @@ Every task whose character isn't a space shows as done. To give characters such 
 - **An option has no effect.** Options must be lowercase, on the first lines of the block, before anything else. A wrong value shows a warning, and a misspelled name shows the line as intro text.
 - **My Arabic timeline isn't right to left.** Turn on Obsidian's **Right-to-left (RTL)** editor setting, or add `direction: rtl` to the timeline.
 - **Sub-bullets show up as separate events.** Indent them; only the outermost bullets are events.
+- **A `---` line shows up as text, or disappears with a warning.** Start it at the beginning of the line, alone, between two bullets.
 - **A `:::` line shows up as text.** Start it at the beginning of the line, with exactly three colons, outside any code block.
 - **A period's bullets are spread out.** The period's name is longer than its bullets, so their rows grow to fit it. Shorten the name, or leave it out: `::: {blue}`.
 - **Checking a task shows "Couldn't find this item in the note".** The note changed between rendering and clicking (for example, through sync). Click again once the timeline has refreshed.

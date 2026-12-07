@@ -45,7 +45,13 @@ export interface TimelineSection {
 	bodyLine: number;
 }
 
-export type TimelineEntry = TimelineEvent | TimelineSection;
+/** A `---` line between entries: a gap in the line. */
+export interface TimelineBreak {
+	kind: 'break';
+	line: number;
+}
+
+export type TimelineEntry = TimelineEvent | TimelineSection | TimelineBreak;
 
 /** A period covers the entries between its `:::` lines. */
 export interface TimelinePeriod {
@@ -65,6 +71,8 @@ export interface ParsedTimeline {
 	entries: TimelineEntry[];
 	/** In order; periods never overlap and each covers at least one entry. */
 	periods: TimelinePeriod[];
+	/** 0-based lines that start an entry or hold a `:::` or `---` line, in order. */
+	structureLines: number[];
 	warnings: string[];
 }
 
@@ -162,12 +170,48 @@ interface PendingSection {
 	body: SourceLine[];
 }
 
+interface PendingBreak {
+	kind: 'break';
+	line: number;
+}
+
+type Pending = PendingEvent | PendingSection | PendingBreak;
+
 interface OpenPeriod {
 	/** The `:::` line as written, for warnings. */
 	text: string;
 	name: string;
 	color: PeriodColor | null;
 	first: number;
+}
+
+interface PendingPeriod {
+	text: string;
+	name: string;
+	color: PeriodColor | null;
+	first: number;
+	last: number;
+}
+
+const BREAK_RE = /^[ \t]*---+[ \t]*$/;
+
+/**
+ * A break needs an event or section on both sides, and another break doesn't count. Returns the entries
+ * that stay; dropped breaks get a warning. Their lines were already left blank in the text around them.
+ */
+function keepValidBreaks(pending: Pending[], warnings: string[]): Pending[] {
+	const kept: Pending[] = [];
+	pending.forEach((entry, index) => {
+		if (entry.kind !== 'break') {
+			kept.push(entry);
+			return;
+		}
+		const previous = kept[kept.length - 1];
+		const hasNext = pending.slice(index + 1).some((next) => next.kind !== 'break');
+		if (previous && previous.kind !== 'break' && hasNext) kept.push(entry);
+		else warnings.push('A "---" break must be between timeline entries.');
+	});
+	return kept;
 }
 
 export function parseTimeline(source: string): ParsedTimeline {
@@ -188,9 +232,11 @@ export function parseTimeline(source: string): ParsedTimeline {
 	}
 	if (!Number.isFinite(baseIndent)) baseIndent = 0;
 
-	const pending: Array<PendingEvent | PendingSection> = [];
+	const pending: Pending[] = [];
 	const intro: SourceLine[] = [];
-	const periods: TimelinePeriod[] = [];
+	const pendingPeriods: PendingPeriod[] = [];
+	const structureLines: number[] = [];
+	// Text belongs to the last event or section; `:::` and `---` lines don't change that.
 	let current: PendingEvent | PendingSection | null = null;
 	let period: OpenPeriod | null = null;
 	let readingOptions = true;
@@ -198,8 +244,9 @@ export function parseTimeline(source: string): ParsedTimeline {
 
 	const endPeriod = (open: OpenPeriod) => {
 		const last = pending.length - 1;
-		if (last < open.first) warnings.push(`The period "${open.text}" has no bullets.`);
-		else periods.push({ name: open.name, color: open.color, first: open.first, last });
+		const covered = pending.slice(open.first, last + 1);
+		if (!covered.some((entry) => entry.kind !== 'break')) warnings.push(`The period "${open.text}" has no bullets.`);
+		else pendingPeriods.push({ ...open, last });
 	};
 
 	lines.forEach((line, index) => {
@@ -226,6 +273,7 @@ export function parseTimeline(source: string): ParsedTimeline {
 		const topLevel = indentWidth(line) < baseIndent + 2;
 		const periodLine = topLevel ? parsePeriodLine(line) : null;
 		if (periodLine) {
+			structureLines.push(index);
 			if (period) endPeriod(period);
 			else if (!periodLine.starts) warnings.push('A ":::" line has no period to end. Start a period with "::: Name".');
 			period = null;
@@ -242,14 +290,23 @@ export function parseTimeline(source: string): ParsedTimeline {
 			return;
 		}
 
+		if (topLevel && BREAK_RE.test(line)) {
+			structureLines.push(index);
+			pending.push({ kind: 'break', line: index });
+			body.push({ text: '', index });
+			return;
+		}
+
 		const item = topLevel ? LIST_ITEM_RE.exec(line) : null;
 		if (item) {
+			structureLines.push(index);
 			current = { kind: 'event', line: index, marker: item[2] ?? '-', text: item[3] ?? '', body: [] };
 			pending.push(current);
 			return;
 		}
 		const heading = topLevel ? HEADING_RE.exec(line) : null;
 		if (heading) {
+			structureLines.push(index);
 			current = {
 				kind: 'section',
 				line: index,
@@ -266,7 +323,22 @@ export function parseTimeline(source: string): ParsedTimeline {
 	// A period without a closing `:::` runs to the end, like an unclosed code fence.
 	if (period) endPeriod(period);
 
-	const entries = pending.map((entry): TimelineEntry => {
+	const kept = keepValidBreaks(pending, warnings);
+	const newIndex = new Map(kept.map((entry, index) => [pending.indexOf(entry), index]));
+	const periods: TimelinePeriod[] = [];
+	for (const open of pendingPeriods) {
+		// Map the period onto the entries that stayed, dropping any break it started or ended on.
+		let first = open.first;
+		while (first <= open.last && !newIndex.has(first)) first++;
+		let last = open.last;
+		while (last >= first && !newIndex.has(last)) last--;
+		const from = newIndex.get(first);
+		const to = newIndex.get(last);
+		if (from !== undefined && to !== undefined) periods.push({ name: open.name, color: open.color, first: from, last: to });
+	}
+
+	const entries = kept.map((entry): TimelineEntry => {
+		if (entry.kind === 'break') return { kind: 'break', line: entry.line };
 		const body = dedentBlock(entry.body);
 		if (entry.kind === 'section') {
 			return {
@@ -295,6 +367,7 @@ export function parseTimeline(source: string): ParsedTimeline {
 		introLine: introBlock?.firstLine ?? 0,
 		entries,
 		periods,
+		structureLines,
 		warnings,
 	};
 }
