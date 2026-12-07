@@ -2,7 +2,7 @@
 
 Six timelines to copy into a note and adapt. The [README](../README.md) explains the syntax, and the [reference](reference.md) has every rule.
 
-- [Project roadmap](#project-roadmap): sections, tasks and the stacked layout
+- [Project roadmap](#project-roadmap): sections, tasks, compact spacing and a dashed line
 - [World history](#world-history): eras as colored periods
 - [Trip itinerary](#trip-itinerary): a period for each city
 - [Daily schedule](#daily-schedule): times as labels, in the dark theme
@@ -11,11 +11,14 @@ Six timelines to copy into a note and adapt. The [README](../README.md) explains
 
 ## Project roadmap
 
-Headings group the work by quarter, checkboxes track what's done, and `layout: stacked` puts each date above its title.
+Headings group the work by quarter, checkboxes track what's done, `layout: stacked` puts each date above its
+title, `spacing: compact` tightens the rows, and `line: dashed` makes the rail less prominent.
 
 ````markdown
 ```bullet-timeline
 layout: stacked
+line: dashed
+spacing: compact
 ## Q1 2025
 - [x] Jan 15 | Kickoff
 	- Goals and scope agreed
@@ -28,7 +31,7 @@ layout: stacked
 ```
 ````
 
-<img src="images/roadmap.png" alt="A stacked roadmap with Q1 and Q2 headings, checked and open tasks, and dates above the titles" width="275">
+<img src="images/roadmap.png" alt="A stacked roadmap with a dashed line, compact spacing, Q1 and Q2 headings, checked and open tasks, and dates above the titles" width="292">
 
 ## World history
 
