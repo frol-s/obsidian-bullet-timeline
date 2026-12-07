@@ -15,14 +15,17 @@ export const DEFAULT_SETTINGS: BulletTimelineSettings = {
 const LAYOUT_OPTIONS: Record<TimelineLayout, string> = {
 	split: 'Labels beside the line',
 	stacked: 'Labels above the title',
+	alternating: 'Events on alternating sides',
 };
 
-const LAYOUT_DESC = 'Where labels go. A timeline can override this with "layout: split" or "layout: stacked".';
+const LAYOUT_DESC =
+	'Where labels and events go. A timeline can override this with "layout: split", "layout: stacked" or ' +
+	'"layout: alternating".';
 const COLLAPSED_DESC =
 	'Start with details hidden. A timeline can override this with "collapsed: true" or "collapsed: false".';
 
 function isLayout(value: unknown): value is TimelineLayout {
-	return value === 'split' || value === 'stacked';
+	return value === 'split' || value === 'stacked' || value === 'alternating';
 }
 
 export function sanitizeSettings(data: unknown): BulletTimelineSettings {

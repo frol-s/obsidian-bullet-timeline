@@ -82,7 +82,7 @@ spacing: compact
 
 | Option | Values |
 | --- | --- |
-| `layout` | `split` (default) puts labels beside the line. `stacked` puts them above the titles |
+| `layout` | `split` (default) puts labels beside the line. `stacked` puts them above the titles. `alternating` puts the line in the middle, with events on alternating sides |
 | `collapsed` | `true` starts with the details hidden. `false` (default) shows them |
 | `direction` | `ltr` or `rtl`. Without it, a timeline follows the note's direction |
 | `line` | `solid` (default), `dashed`, `dotted` or `none` |

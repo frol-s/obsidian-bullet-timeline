@@ -11,6 +11,7 @@ Every rule, setting and styling hook, plus notes for developers. For a short int
 - [Periods](#periods)
 - [Breaks](#breaks)
 - [Options](#options)
+  - [Alternating layout](#alternating-layout)
   - [Reverse order](#reverse-order)
 - [Right-to-left languages](#right-to-left-languages)
 - [Using a timeline](#using-a-timeline)
@@ -163,7 +164,7 @@ order: reverse
 
 | Option | Values | Default | What it does |
 | --- | --- | --- | --- |
-| `layout` | `split`, `stacked` | `split`\* | `split` puts labels in a column beside the line. `stacked` puts each label above its title. |
+| `layout` | `split`, `stacked`, `alternating` | `split`\* | `split` puts labels in a column beside the line. `stacked` puts each label above its title. `alternating` puts the line in the middle, with events on alternating sides. |
 | `collapsed` | `true`, `false` | `false`\* | Start with every event's details hidden. |
 | `direction` | `ltr`, `rtl` | The note's direction | Draw the timeline left to right or right to left. |
 | `line` | `solid`, `dashed`, `dotted`, `none` | `solid` | Change or hide the timeline's rail line. |
@@ -173,6 +174,16 @@ order: reverse
 \* You can change these defaults in [Settings](#settings). An option in a timeline always wins over the setting.
 
 Write options exactly as shown, in lowercase. A value that isn't listed, such as `layout: sideways` or `collapsed: yes`, shows a warning above the timeline and is ignored. A line with any other name, such as `Status: in progress`, isn't an option: it starts the intro text.
+
+### Alternating layout
+
+`layout: alternating` puts the line in the middle. Events take turns on either side, each with its label on the other side of the line, and their titles and details sit next to the line.
+
+- **Sections stay on one side**, and the first event after each section starts on that same side.
+- **Breaks sit on the line** and don't change whose turn it is.
+- **Periods stay on the outer side**, as in the other layouts.
+- **Collapsing a section** lets the events that are still visible take turns again.
+- **It stays alternating at every width.** In a narrow pane, use `layout: stacked` instead.
 
 ### Reverse order
 
@@ -224,7 +235,7 @@ Assign it a hotkey in **Settings → Hotkeys**.
 
 | Setting | Options | Default |
 | --- | --- | --- |
-| Layout | Labels beside the line (`split`), Labels above the title (`stacked`) | Labels beside the line |
+| Layout | Labels beside the line (`split`), Labels above the title (`stacked`), Events on alternating sides (`alternating`) | Labels beside the line |
 | Collapse details | On or off | Off |
 
 Changing a setting updates every open timeline. To draw timelines right to left, use Obsidian's own **Right-to-left (RTL)** editor setting, or `direction: rtl` in a timeline.
@@ -278,7 +289,8 @@ Classes and attributes for more detailed styling:
 | `.bullet-timeline` | The whole timeline; has `dir="ltr"` or `dir="rtl"` when the `direction` option is set |
 | `.bullet-timeline[data-line="dashed"]` | A timeline with the `line` option, by its value |
 | `.bullet-timeline[data-spacing="compact"]` | A timeline with the `spacing` option, by its value |
-| `.btl-layout-split`, `.btl-layout-stacked` | The layout in use |
+| `.btl-layout-split`, `.btl-layout-stacked`, `.btl-layout-alternating` | The layout in use |
+| `[data-side="start"]`, `[data-side="end"]` | An event's side of the line in the alternating layout |
 | `.btl-event`, `.btl-section`, `.btl-break` | An event, a section or a break |
 | `.btl-label`, `.btl-title`, `.btl-details` | Parts of an event |
 | `.btl-marker-dot`, `.btl-marker-number`, `.btl-marker-task`, `.btl-marker-section` | Marker kinds |

@@ -26,6 +26,7 @@
 	--btl-dir: var(--direction, 1);
 	/* The side the line is on: left, or right in right-to-left timelines. */
 	--btl-start: var(--inset-start, left);
+	--btl-end: var(--inset-end, right);
 
 	margin-block: 0.25em 0.75em;
 }
@@ -35,6 +36,7 @@
 .bullet-timeline[dir='ltr'] {
 	--btl-dir: 1;
 	--btl-start: left;
+	--btl-end: right;
 }
 
 /* Obsidian's right-to-left setting only sets CSS `direction` in Reading view, so match it here too. */
@@ -42,6 +44,7 @@
 .markdown-rendered.rtl .bullet-timeline:not([dir]) {
 	--btl-dir: -1;
 	--btl-start: right;
+	--btl-end: left;
 }
 
 /* Titles read in their own direction (dir="auto") but always line up toward the line. */
@@ -121,6 +124,67 @@
 		grid-column: 3;
 		grid-row: 1;
 		padding-inline-start: var(--btl-gap);
+	}
+}
+
+/* ---------- Alternating layout: the line in the middle, events on both sides ---------- */
+
+@supports (grid-template-columns: subgrid) {
+	.bullet-timeline.btl-layout-alternating .btl-list {
+		/* Period bands, the start side, the line, the end side. */
+		grid-template-columns: auto minmax(0, 1fr) var(--btl-rail-width) minmax(0, 1fr);
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-item {
+		grid-column: 2 / -1;
+		grid-template-columns: subgrid;
+		gap: 0;
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-rail {
+		grid-column: 2;
+		grid-row: 1;
+	}
+
+	/* Sections, and events on the end side: content after the line, label before it. */
+	.bullet-timeline.btl-layout-alternating .btl-content {
+		grid-column: 3;
+		grid-row: 1;
+		padding-inline-start: var(--btl-gap);
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-label {
+		grid-column: 1;
+		grid-row: 1;
+		padding-inline-end: var(--btl-gap);
+		text-align: end;
+	}
+
+	/* Events on the start side swap them, and their header hugs the line. */
+	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] > .btl-content {
+		grid-column: 1;
+		padding-inline: 0 var(--btl-gap);
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] > .btl-label {
+		grid-column: 3;
+		padding-inline: var(--btl-gap) 0;
+		text-align: start;
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-header {
+		flex-direction: row-reverse;
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-title {
+		text-align: var(--btl-end);
+	}
+
+	/* Details stay readable, aligned as usual, but sit next to the line like their title. */
+	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-details {
+		width: fit-content;
+		max-width: 100%;
+		margin-inline-start: auto;
 	}
 }
 

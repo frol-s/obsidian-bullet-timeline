@@ -72,12 +72,16 @@ describe('parseTimeline', () => {
 		);
 		expect(loose.options).toEqual({});
 		expect(loose.warnings).toEqual([
-			'Unknown value "Stacked" for layout. Use "split" or "stacked".',
+			'Unknown value "Stacked" for layout. Use "split", "stacked" or "alternating".',
 			'Unknown value "yes" for collapsed. Use "true" or "false".',
 			'Unknown value "auto" for direction. Use "ltr" or "rtl".',
 			'Unknown value "Solid" for line. Use "solid", "dashed", "dotted" or "none".',
 			'Unknown value "dense" for spacing. Use "compact", "normal" or "relaxed".',
 		]);
+	});
+
+	it('reads the alternating layout', () => {
+		expect(parseTimeline('layout: alternating\n- a').options.layout).toBe('alternating');
 	});
 
 	it('reads the order option and warns about other values', () => {
