@@ -130,6 +130,8 @@ Options go on the first lines of the block, before anything else, one per line:
 layout: stacked
 collapsed: true
 direction: rtl
+line: dashed
+spacing: compact
 - …
 ```
 ````
@@ -139,6 +141,8 @@ direction: rtl
 | `layout` | `split`, `stacked` | `split`\* | `split` puts labels in a column beside the line. `stacked` puts each label above its title. |
 | `collapsed` | `true`, `false` | `false`\* | Start with every event's details hidden. |
 | `direction` | `ltr`, `rtl` | The note's direction | Draw the timeline left to right or right to left. |
+| `line` | `solid`, `dashed`, `dotted`, `none` | `solid` | Change or hide the timeline's rail line. |
+| `spacing` | `compact`, `normal`, `relaxed` | `normal` | Change only the space between timeline entries. |
 
 \* You can change these defaults in [Settings](#settings). An option in a timeline always wins over the setting.
 
@@ -195,6 +199,7 @@ Timelines use your theme's colors and fonts. To change them, add a [CSS snippet]
 | `--btl-accent` | `var(--color-accent)` | Marker color |
 | `--btl-line-color` | `var(--background-modifier-border)` | Line color |
 | `--btl-line-width` | `2px` | Line thickness |
+| `--btl-line-style` | `solid` | Line style used by `line: dashed` and `line: dotted` |
 | `--btl-marker-size` | `0.75em` | Size of the dots |
 | `--btl-rail-width` | `1.6em` | Width of the column holding the line |
 | `--btl-gap` | `0.7em` | Space between the label, the line and the content |
@@ -231,6 +236,8 @@ Classes and attributes for more detailed styling:
 | Class or attribute | Element |
 | --- | --- |
 | `.bullet-timeline` | The whole timeline; has `dir="ltr"` or `dir="rtl"` when the `direction` option is set |
+| `[data-line="dashed"]`, `[data-line="dotted"]`, `[data-line="none"]` | The timeline's line option |
+| `[data-spacing="compact"]`, `[data-spacing="relaxed"]` | The timeline's spacing option |
 | `.btl-layout-split`, `.btl-layout-stacked` | The layout in use |
 | `.btl-event`, `.btl-section` | An event or a section |
 | `.btl-label`, `.btl-title`, `.btl-details` | Parts of an event |

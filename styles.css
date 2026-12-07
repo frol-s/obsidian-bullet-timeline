@@ -9,6 +9,7 @@
 	--btl-accent: var(--color-accent);
 	--btl-line-color: var(--background-modifier-border);
 	--btl-line-width: 2px;
+	--btl-line-style: solid;
 	--btl-marker-size: 0.75em;
 	--btl-rail-width: 1.6em;
 	--btl-gap: 0.7em;
@@ -129,8 +130,8 @@
 	content: '';
 	position: absolute;
 	left: calc(50% - var(--btl-line-width) / 2);
-	width: var(--btl-line-width);
-	background-color: var(--btl-line-color);
+	width: 0;
+	border-left: var(--btl-line-width) var(--btl-line-style) var(--btl-line-color);
 }
 
 .bullet-timeline .btl-rail::before {
@@ -148,6 +149,29 @@
 .bullet-timeline .btl-period:first-child + .btl-item > .btl-rail::before,
 .bullet-timeline .btl-item:last-child > .btl-rail::after {
 	display: none;
+}
+
+.bullet-timeline[data-line='dashed'] {
+	--btl-line-style: dashed;
+}
+
+.bullet-timeline[data-line='dotted'] {
+	--btl-line-style: dotted;
+}
+
+.bullet-timeline[data-line='none'] .btl-rail::before,
+.bullet-timeline[data-line='none'] .btl-rail::after {
+	display: none;
+}
+
+/* ---------- Spacing ---------- */
+
+.bullet-timeline[data-spacing='compact'] {
+	--btl-spacing: 0.45em;
+}
+
+.bullet-timeline[data-spacing='relaxed'] {
+	--btl-spacing: 1.6em;
 }
 
 /* ---------- Markers: a dot, a number, a checkbox, or a section square ---------- */

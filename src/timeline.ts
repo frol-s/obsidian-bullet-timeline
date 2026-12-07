@@ -60,6 +60,8 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		const root = this.containerEl.createDiv({ cls: ['bullet-timeline', `btl-layout-${layout}`] });
 		// Without the option, the timeline follows the note, including Obsidian's right-to-left setting.
 		if (parsed.options.direction) root.setAttr('dir', parsed.options.direction);
+		if (parsed.options.line) root.setAttr('data-line', parsed.options.line);
+		if (parsed.options.spacing) root.setAttr('data-spacing', parsed.options.spacing);
 
 		for (const warning of parsed.warnings) root.createDiv({ cls: 'btl-warning', text: warning });
 		if (parsed.intro) void this.renderBlock(parsed.intro, parsed.introLine, root.createDiv({ cls: 'btl-intro' }));

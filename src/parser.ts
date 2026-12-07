@@ -9,11 +9,15 @@ import { PERIOD_COLORS, type PeriodColor, parsePeriodLine } from './period';
 
 export type TimelineLayout = 'split' | 'stacked';
 export type TimelineDirection = 'ltr' | 'rtl';
+export type TimelineLine = 'solid' | 'dashed' | 'dotted' | 'none';
+export type TimelineSpacing = 'compact' | 'normal' | 'relaxed';
 
 export interface TimelineOptions {
 	layout?: TimelineLayout;
 	collapsed?: boolean;
 	direction?: TimelineDirection;
+	line?: TimelineLine;
+	spacing?: TimelineSpacing;
 }
 
 export interface TimelineEvent {
@@ -85,6 +89,8 @@ const OPTION_VALUES = new Map<string, readonly string[]>([
 	['layout', ['split', 'stacked']],
 	['collapsed', ['true', 'false']],
 	['direction', ['ltr', 'rtl']],
+	['line', ['solid', 'dashed', 'dotted', 'none']],
+	['spacing', ['compact', 'normal', 'relaxed']],
 ]);
 
 /** Splits the text of a top-level bullet into its checkbox, label and title. */
@@ -110,6 +116,12 @@ function setOption(options: TimelineOptions, key: string, value: string): void {
 	if (key === 'layout' && (value === 'split' || value === 'stacked')) options.layout = value;
 	if (key === 'collapsed') options.collapsed = value === 'true';
 	if (key === 'direction' && (value === 'ltr' || value === 'rtl')) options.direction = value;
+	if (key === 'line' && (value === 'solid' || value === 'dashed' || value === 'dotted' || value === 'none')) {
+		options.line = value;
+	}
+	if (key === 'spacing' && (value === 'compact' || value === 'normal' || value === 'relaxed')) {
+		options.spacing = value;
+	}
 }
 
 /**

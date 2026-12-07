@@ -55,17 +55,38 @@ describe('parseTimeline', () => {
 	});
 
 	it('reads options written exactly as documented, and warns about other values', () => {
-		const parsed = parseTimeline('layout: stacked\ncollapsed: true\ndirection: rtl\n\n- a');
-		expect(parsed.options).toEqual({ layout: 'stacked', collapsed: true, direction: 'rtl' });
+		const parsed = parseTimeline(
+			'layout: stacked\ncollapsed: true\ndirection: rtl\nline: dashed\nspacing: compact\n\n- a',
+		);
+		expect(parsed.options).toEqual({
+			layout: 'stacked',
+			collapsed: true,
+			direction: 'rtl',
+			line: 'dashed',
+			spacing: 'compact',
+		});
 		expect(parsed.warnings).toEqual([]);
 
-		const loose = parseTimeline('layout: Stacked\ncollapsed: yes\ndirection: auto\n- a');
+		const loose = parseTimeline(
+			'layout: Stacked\ncollapsed: yes\ndirection: auto\nline: Solid\nspacing: dense\n- a',
+		);
 		expect(loose.options).toEqual({});
 		expect(loose.warnings).toEqual([
 			'Unknown value "Stacked" for layout. Use "split" or "stacked".',
 			'Unknown value "yes" for collapsed. Use "true" or "false".',
 			'Unknown value "auto" for direction. Use "ltr" or "rtl".',
+			'Unknown value "Solid" for line. Use "solid", "dashed", "dotted" or "none".',
+			'Unknown value "dense" for spacing. Use "compact", "normal" or "relaxed".',
 		]);
+	});
+
+	it('accepts every line and spacing value exactly as written', () => {
+		for (const line of ['solid', 'dashed', 'dotted', 'none']) {
+			expect(parseTimeline(`line: ${line}\n- a`).options.line).toBe(line);
+		}
+		for (const spacing of ['compact', 'normal', 'relaxed']) {
+			expect(parseTimeline(`spacing: ${spacing}\n- a`).options.spacing).toBe(spacing);
+		}
 	});
 
 	it('treats any other line at the top as intro text', () => {

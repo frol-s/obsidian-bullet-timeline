@@ -72,6 +72,8 @@ Options on the first lines of a block change that timeline only:
 ```bullet-timeline
 layout: stacked
 collapsed: true
+line: dashed
+spacing: compact
 - 2024-01-15 | Kickoff
 	- Met the team
 ```
@@ -82,6 +84,8 @@ collapsed: true
 | `layout` | `split` (default) puts labels beside the line. `stacked` puts them above the titles |
 | `collapsed` | `true` starts with the details hidden. `false` (default) shows them |
 | `direction` | `ltr` or `rtl`. Without it, a timeline follows the note's direction |
+| `line` | `solid` (default), `dashed`, `dotted` or `none` |
+| `spacing` | `compact`, `normal` (default) or `relaxed` |
 
 You can change the defaults for `layout` and `collapsed` in **Settings → Bullet Timeline**.
 
@@ -119,17 +123,18 @@ The [reference](docs/reference.md#styling) lists every variable and class.
 
 ## Installation
 
-The plugin isn't in the Community plugins directory yet, so install it by hand:
+Install **Bullet Timeline** from Obsidian's **Community plugins** directory.
 
-1. In this repository, run `npm install`, then `npm run build`.
-2. Copy `main.js`, `manifest.json` and `styles.css` into `<your vault>/.obsidian/plugins/bullet-timeline/`. `npm run deploy -- "/path/to/vault"` does that for you.
-3. In Obsidian, open **Settings → Community plugins**, click the refresh icon next to **Installed plugins**, and turn on **Bullet Timeline**.
+Developers can run `npm install`, then `npm run build`. To test a build locally, copy `main.js`,
+`manifest.json` and `styles.css` into `<your vault>/.obsidian/plugins/bullet-timeline/`.
+`npm run deploy -- "/path/to/vault"` does that copy for you.
 
 Requires Obsidian 1.5.8 or newer. The plugin doesn't use desktop-only features, so it loads on mobile too.
 
 ## Learn more
 
-- **[Examples](docs/examples.md):** six timelines to copy, from a project roadmap to a recipe.
+- **[Examples](docs/examples.md):** six timelines to copy, including layouts and options like the ones in
+  this README.
 - **[Reference](docs/reference.md):** every rule and setting, styling, troubleshooting and development.
 
 ## License
