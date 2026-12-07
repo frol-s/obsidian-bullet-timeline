@@ -11,6 +11,7 @@ Every rule, setting and styling hook, plus notes for developers. For a short int
 - [Periods](#periods)
 - [Breaks](#breaks)
 - [Options](#options)
+  - [Reverse order](#reverse-order)
 - [Right-to-left languages](#right-to-left-languages)
 - [Using a timeline](#using-a-timeline)
 - [Command](#command)
@@ -153,6 +154,7 @@ collapsed: true
 direction: rtl
 line: dashed
 spacing: compact
+order: reverse
 - …
 ```
 ````
@@ -164,10 +166,22 @@ spacing: compact
 | `direction` | `ltr`, `rtl` | The note's direction | Draw the timeline left to right or right to left. |
 | `line` | `solid`, `dashed`, `dotted`, `none` | `solid` | Change or hide the timeline's rail line. |
 | `spacing` | `compact`, `normal`, `relaxed` | `normal` | Change only the space between timeline entries. |
+| `order` | `normal`, `reverse` | `normal` | `reverse` shows the timeline from the last entry to the first. See [Reverse order](#reverse-order). |
 
 \* You can change these defaults in [Settings](#settings). An option in a timeline always wins over the setting.
 
 Write options exactly as shown, in lowercase. A value that isn't listed, such as `layout: sideways` or `collapsed: yes`, shows a warning above the timeline and is ignored. A line with any other name, such as `Status: in progress`, isn't an option: it starts the intro text.
+
+### Reverse order
+
+`order: reverse` shows the newest entry first without changing your note. Checking a task still edits the right line.
+
+- **Sections keep their entries.** Each heading stays at the top of its own group, and the groups and the entries in each are reversed: `## 2025` comes before `## 2024`, each followed by its own entries, newest first. A `###` heading under `##` is reversed inside it.
+- **Entries before the first heading** are reversed among themselves and come after the sections.
+- **Numbers stay as written.** `1.` and `2.` show as 2 then 1.
+- **Breaks stay between the same entries.** A break that would end up at either end is left out.
+- **Periods follow their entries.** If reversing splits a period across sections, it's drawn as one band per part, with a warning.
+- **The intro stays at the top.**
 
 ## Right-to-left languages
 
@@ -331,7 +345,8 @@ Each file has one job:
 | File | Purpose |
 | --- | --- |
 | `src/main.ts` | Registers the code block processor, the command and the settings tab |
-| `src/parser.ts` | Splits a block into options, intro, events, sections and periods. Pure and unit tested |
+| `src/parser.ts` | Splits a block into options, intro, events, sections, breaks and periods. Pure and unit tested |
+| `src/layout.ts` | Display order, visible entries, period bands and alternating sides. Pure and unit tested |
 | `src/label.ts` | The label rule: the text before the first `\|`. Pure and unit tested |
 | `src/period.ts` | The period line rule: `::: Name {color}` and `:::`. Pure and unit tested |
 | `src/tasks.ts` | Finds task lines and plans safe checkbox edits. Pure and unit tested |

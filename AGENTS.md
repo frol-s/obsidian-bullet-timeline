@@ -37,7 +37,8 @@ Never:
 | Path | Job |
 | --- | --- |
 | `src/main.ts` | Registers the `bullet-timeline` code block processor, the command and the settings tab |
-| `src/parser.ts` | Pure: turns block text into options, intro, entries (events and sections), periods and warnings |
+| `src/parser.ts` | Pure: turns block text into options, intro, entries (events, sections and breaks), periods and warnings |
+| `src/layout.ts` | Pure: display order, which entries are visible, period bands and alternating sides |
 | `src/label.ts`, `src/period.ts` | Pure: one syntax rule each, `label \| title` and `::: Name {color}` |
 | `src/tasks.ts` | Pure: finds task lines and plans checkbox edits that apply only if the note still matches |
 | `src/insert.ts`, `src/markdown.ts` | Pure: text for the insert command, and Markdown helpers for indentation, fences and escaping |
@@ -48,7 +49,7 @@ Never:
 | `tests/` | Vitest unit tests for the pure modules |
 | `docs/` | `examples.md`, `reference.md` and the screenshots in `images/` |
 
-Data flows one way: `parseTimeline(source)` returns plain data, and `TimelineRenderChild.render()` draws it. Keep the pure modules free of Obsidian imports so they stay unit-testable.
+Data flows one way: `parseTimeline(source)` returns plain data, `layout.ts` works out what goes where, and `TimelineRenderChild.render()` draws it. Keep the pure modules free of Obsidian imports so they stay unit-testable.
 
 ## Adding or changing a feature
 
@@ -133,7 +134,8 @@ New users come first, so keep everything short.
 - **Right-to-left:** Obsidian's RTL setting reaches the timeline as `--direction` and `--inset-start`, and as `.markdown-rendered.rtl` in Reading view. `styles.css` maps these to `--btl-dir` and `--btl-start`.
 - **Grid layout:**
   - `.btl-list` is a grid whose first column holds period bands. With no periods, that column is empty and takes no width.
-  - Entries are auto-placed one per row, so entry `i` is in row `i + 1`.
-  - A period band is placed by those rows and sits in the DOM right before its first entry.
-  - The line's ends are hidden with `:first-child`, `.btl-period:first-child + .btl-item` and `:last-child`.
+  - Entries are drawn once in display order. `layout.ts` decides which are visible, and `sync()` applies it after every toggle without rendering the Markdown again.
+  - Hidden entries get `.btl-hidden` (`display: none`), so visible entry `i` is in row `i + 1`.
+  - A period band is placed by those rows and sits in the DOM right before its first visible entry.
+  - The line's ends are hidden on the items marked `.btl-first` and `.btl-last`, never with `:first-child` or `:last-child`, which would match hidden entries.
 - **Build output:** `main.js` is built, not committed. Releases attach `main.js`, `manifest.json` and `styles.css`.

@@ -11,6 +11,7 @@ export type TimelineLayout = 'split' | 'stacked';
 export type TimelineDirection = 'ltr' | 'rtl';
 export type TimelineLine = 'solid' | 'dashed' | 'dotted' | 'none';
 export type TimelineSpacing = 'compact' | 'normal' | 'relaxed';
+export type TimelineOrder = 'normal' | 'reverse';
 
 export interface TimelineOptions {
 	layout?: TimelineLayout;
@@ -18,6 +19,7 @@ export interface TimelineOptions {
 	direction?: TimelineDirection;
 	line?: TimelineLine;
 	spacing?: TimelineSpacing;
+	order?: TimelineOrder;
 }
 
 export interface TimelineEvent {
@@ -99,6 +101,7 @@ const OPTION_VALUES = new Map<string, readonly string[]>([
 	['direction', ['ltr', 'rtl']],
 	['line', ['solid', 'dashed', 'dotted', 'none']],
 	['spacing', ['compact', 'normal', 'relaxed']],
+	['order', ['normal', 'reverse']],
 ]);
 
 /** Splits the text of a top-level bullet into its checkbox, label and title. */
@@ -130,6 +133,7 @@ function setOption(options: TimelineOptions, key: string, value: string): void {
 	if (key === 'spacing' && (value === 'compact' || value === 'normal' || value === 'relaxed')) {
 		options.spacing = value;
 	}
+	if (key === 'order' && (value === 'normal' || value === 'reverse')) options.order = value;
 }
 
 /**

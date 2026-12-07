@@ -11,9 +11,26 @@ import {
 } from 'obsidian';
 import type BulletTimelinePlugin from './main';
 import { buildCollapseKey } from './collapse';
+import { displayOrder, periodRuns, type PeriodRun, visibleLayout } from './layout';
 import { escapeBlockSyntax } from './markdown';
-import { parseTimeline, type TimelineEvent, type TimelinePeriod, type TimelineSection } from './parser';
+import {
+	type ParsedTimeline,
+	parseTimeline,
+	type TimelineEvent,
+	type TimelinePeriod,
+	type TimelineSection,
+} from './parser';
 import { applyTaskEdit, planTaskToggle, taskLinesIn } from './tasks';
+
+/** The rendered list, kept so toggles can update what's visible without rendering the Markdown again. */
+interface ListView {
+	parsed: ParsedTimeline;
+	display: number[];
+	runs: PeriodRun[];
+	list: HTMLElement;
+	items: Map<number, HTMLElement>;
+	bands: Map<string, HTMLElement>;
+}
 
 /** Renders one `bullet-timeline` code block and keeps it in sync with settings. */
 export class TimelineRenderChild extends MarkdownRenderChild {
@@ -22,6 +39,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 	private collapseGeneration = -1;
 	private scope: Component | null = null;
 	private setters: Array<(collapsed: boolean) => void> = [];
+	private view: ListView | null = null;
 
 	constructor(
 		private readonly plugin: BulletTimelinePlugin,
@@ -46,6 +64,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		if (this.scope) this.removeChild(this.scope);
 		this.scope = this.addChild(new Component());
 		this.setters = [];
+		this.view = null;
 		this.containerEl.empty();
 
 		const parsed = parseTimeline(this.source);
@@ -75,29 +94,67 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 			return;
 		}
 
-		const list = root.createDiv({ cls: 'btl-list', attr: { role: 'list' } });
-		const periodStarts = new Map(parsed.periods.map((period) => [period.first, period]));
-		parsed.entries.forEach((entry, index) => {
-			const period = periodStarts.get(index);
-			if (period) this.renderPeriod(list, period);
-			if (entry.kind === 'event') this.renderEvent(list, entry, collapsedByDefault, blockLine);
-			else if (entry.kind === 'section') this.renderSection(list, entry);
-			else this.renderBreak(list);
+		const display = displayOrder(parsed.entries, parsed.options.order);
+		const runs = periodRuns(parsed.periods, display);
+		// Reversing can only split a period across sections; say so rather than silently drawing two bands.
+		parsed.periods.forEach((period, index) => {
+			if (runs.filter((run) => run.period === index).length < 2) return;
+			const name = period.name || (period.color ? `{${period.color}}` : ':::');
+			root.insertBefore(
+				createDiv({ cls: 'btl-warning', text: `The period "${name}" is split into multiple bands in reverse order.` }),
+				root.querySelector('.btl-intro'),
+			);
 		});
+
+		const list = root.createDiv({ cls: 'btl-list', attr: { role: 'list' } });
+		const items = new Map<number, HTMLElement>();
+		for (const index of display) {
+			const entry = parsed.entries[index];
+			if (!entry) continue;
+			if (entry.kind === 'event') items.set(index, this.renderEvent(list, entry, collapsedByDefault, blockLine));
+			else if (entry.kind === 'section') items.set(index, this.renderSection(list, entry));
+			else items.set(index, this.renderBreak(list));
+		}
+		this.view = { parsed, display, runs, list, items, bands: new Map() };
+		this.sync();
 	}
 
-	/**
-	 * A colored band beside the entries a period covers. It's placed before its first entry so it's read
-	 * first, and spans their grid rows: entry `i` sits in row `i + 1`.
-	 */
-	private renderPeriod(list: HTMLElement, period: TimelinePeriod): void {
-		const band = list.createDiv({ cls: 'btl-period', attr: { role: 'listitem' } });
+	/** Shows the visible entries, marks where the line starts and ends, and places the period bands. */
+	private sync(): void {
+		const view = this.view;
+		if (!view) return;
+		const layout = visibleLayout(view.parsed.entries, view.display, view.runs);
+		const shown = new Set(layout.visible);
+		for (const [index, item] of view.items) {
+			item.toggleClass('btl-hidden', !shown.has(index));
+			item.removeClass('btl-first', 'btl-last');
+			const side = layout.sides.get(index);
+			if (side) item.setAttr('data-side', side);
+			else item.removeAttribute('data-side');
+		}
+		view.items.get(layout.visible[0] ?? -1)?.addClass('btl-first');
+		view.items.get(layout.visible[layout.visible.length - 1] ?? -1)?.addClass('btl-last');
+
+		for (const band of view.bands.values()) band.detach();
+		for (const band of layout.bands) {
+			const period = view.parsed.periods[band.period];
+			const item = view.items.get(band.before);
+			if (!period || !item) continue;
+			const key = `${band.period}:${band.fragment}`;
+			const el = view.bands.get(key) ?? this.renderPeriod(period);
+			view.bands.set(key, el);
+			el.setCssProps({ '--btl-period-start': String(band.rowStart), '--btl-period-end': String(band.rowEnd) });
+			// Placed before its first entry so it's read first; the grid rows put it beside its entries.
+			view.list.insertBefore(el, item);
+		}
+	}
+
+	/** A colored band beside the entries a period covers. `sync()` places it in the list. */
+	private renderPeriod(period: TimelinePeriod): HTMLElement {
+		const band = createDiv({ cls: 'btl-period', attr: { role: 'listitem' } });
 		if (period.color) band.setAttr('data-color', period.color);
-		band.setCssProps({
-			'--btl-period-start': String(period.first + 1),
-			'--btl-period-end': String(period.last + 2),
-		});
 		if (period.name) void this.renderInline(period.name, band.createDiv({ cls: 'btl-period-name', attr: { dir: 'auto' } }));
+		return band;
 	}
 
 	private renderEvent(
@@ -105,7 +162,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		event: TimelineEvent,
 		collapsedByDefault: boolean,
 		blockLine: number | undefined,
-	): void {
+	): HTMLElement {
 		const item = list.createDiv({ cls: 'btl-item btl-event', attr: { role: 'listitem' } });
 		if (event.label) void this.renderInline(event.label, item.createDiv({ cls: 'btl-label' }));
 		this.renderMarker(item, event);
@@ -115,6 +172,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		// Like every line of text in Obsidian, a title reads in the direction of its own text.
 		void this.renderInline(event.title, header.createDiv({ cls: 'btl-title', attr: { dir: 'auto' } }));
 		if (event.details) this.renderDetails(item, header, content, event, collapsedByDefault, blockLine);
+		return item;
 	}
 
 	/** The event's details, and the arrow button that shows or hides them. */
@@ -156,7 +214,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		});
 	}
 
-	private renderSection(list: HTMLElement, section: TimelineSection): void {
+	private renderSection(list: HTMLElement, section: TimelineSection): HTMLElement {
 		const item = list.createDiv({ cls: 'btl-item btl-section btl-kind-section', attr: { role: 'listitem' } });
 		item.setAttr('data-level', String(section.level));
 		item.createDiv({ cls: 'btl-rail' }).createSpan({
@@ -173,12 +231,14 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		if (section.body) {
 			void this.renderBlock(section.body, section.bodyLine, content.createDiv({ cls: 'btl-section-body' }));
 		}
+		return item;
 	}
 
 	/** A `---` line: the line pauses around three dots. */
-	private renderBreak(list: HTMLElement): void {
+	private renderBreak(list: HTMLElement): HTMLElement {
 		const item = list.createDiv({ cls: 'btl-item btl-break btl-kind-break', attr: { role: 'separator' } });
 		item.createDiv({ cls: 'btl-rail' }).createSpan({ cls: 'btl-break-mark', attr: { 'aria-hidden': 'true' } });
+		return item;
 	}
 
 	/** The item gets a `btl-kind-*` class so the line can stop at the marker's edge. */

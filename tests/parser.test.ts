@@ -80,6 +80,14 @@ describe('parseTimeline', () => {
 		]);
 	});
 
+	it('reads the order option and warns about other values', () => {
+		expect(parseTimeline('order: reverse\n- a').options.order).toBe('reverse');
+		expect(parseTimeline('order: normal\n- a').options.order).toBe('normal');
+		expect(parseTimeline('order: newest\n- a').warnings).toEqual([
+			'Unknown value "newest" for order. Use "normal" or "reverse".',
+		]);
+	});
+
 	it('accepts every line and spacing value exactly as written', () => {
 		for (const line of ['solid', 'dashed', 'dotted', 'none']) {
 			expect(parseTimeline(`line: ${line}\n- a`).options.line).toBe(line);

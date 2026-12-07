@@ -86,7 +86,7 @@
 	min-width: 0;
 }
 
-.bullet-timeline .btl-item:not(:last-child) > .btl-content {
+.bullet-timeline .btl-item:not(.btl-last) > .btl-content {
 	padding-bottom: var(--btl-spacing);
 }
 
@@ -145,10 +145,14 @@
 	bottom: 0;
 }
 
-/* The line starts at the first entry and ends at the last; a period band can come before the first entry. */
-.bullet-timeline .btl-item:first-child > .btl-rail::before,
-.bullet-timeline .btl-period:first-child + .btl-item > .btl-rail::before,
-.bullet-timeline .btl-item:last-child > .btl-rail::after {
+/* The line starts at the first visible entry and ends at the last; the renderer marks them. */
+.bullet-timeline .btl-item.btl-first > .btl-rail::before,
+.bullet-timeline .btl-item.btl-last > .btl-rail::after {
+	display: none;
+}
+
+/* Entries hidden by a collapsed section take no row at all. */
+.bullet-timeline .btl-hidden {
 	display: none;
 }
 

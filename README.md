@@ -87,6 +87,7 @@ spacing: compact
 | `direction` | `ltr` or `rtl`. Without it, a timeline follows the note's direction |
 | `line` | `solid` (default), `dashed`, `dotted` or `none` |
 | `spacing` | `compact`, `normal` (default) or `relaxed` |
+| `order` | `reverse` shows the newest entry first. `normal` (default) keeps the order you wrote |
 
 You can change the defaults for `layout` and `collapsed` in **Settings → Bullet Timeline**. The [examples](docs/examples.md) show every `line` and `spacing` value in use.
 
