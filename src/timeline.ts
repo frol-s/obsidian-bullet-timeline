@@ -10,6 +10,7 @@ import {
 	type MarkdownPostProcessorContext,
 } from 'obsidian';
 import type BulletTimelinePlugin from './main';
+import { buildCollapseKey } from './collapse';
 import { escapeBlockSyntax } from './markdown';
 import { parseTimeline, type TimelineEvent, type TimelinePeriod, type TimelineSection } from './parser';
 import { applyTaskEdit, planTaskToggle, taskLinesIn } from './tasks';
@@ -17,6 +18,8 @@ import { applyTaskEdit, planTaskToggle, taskLinesIn } from './tasks';
 /** Renders one `bullet-timeline` code block and keeps it in sync with settings. */
 export class TimelineRenderChild extends MarkdownRenderChild {
 	private readonly sourceLines: string[];
+	private readonly transientCollapse = new Map<string, boolean>();
+	private collapseGeneration = -1;
 	private scope: Component | null = null;
 	private setters: Array<(collapsed: boolean) => void> = [];
 
@@ -48,6 +51,11 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		const parsed = parseTimeline(this.source);
 		const layout = parsed.options.layout ?? this.plugin.settings.layout;
 		const collapsedByDefault = parsed.options.collapsed ?? this.plugin.settings.collapsed;
+		const blockLine = this.ctx.getSectionInfo(this.containerEl)?.lineStart;
+		if (this.collapseGeneration !== this.plugin.collapse.generation) {
+			this.transientCollapse.clear();
+			this.collapseGeneration = this.plugin.collapse.generation;
+		}
 
 		const root = this.containerEl.createDiv({ cls: ['bullet-timeline', `btl-layout-${layout}`] });
 		// Without the option, the timeline follows the note, including Obsidian's right-to-left setting.
@@ -70,7 +78,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		parsed.entries.forEach((entry, index) => {
 			const period = periodStarts.get(index);
 			if (period) this.renderPeriod(list, period);
-			if (entry.kind === 'event') this.renderEvent(list, entry, collapsedByDefault);
+			if (entry.kind === 'event') this.renderEvent(list, entry, collapsedByDefault, blockLine);
 			else this.renderSection(list, entry);
 		});
 	}
@@ -89,7 +97,12 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		if (period.name) void this.renderInline(period.name, band.createDiv({ cls: 'btl-period-name', attr: { dir: 'auto' } }));
 	}
 
-	private renderEvent(list: HTMLElement, event: TimelineEvent, collapsedByDefault: boolean): void {
+	private renderEvent(
+		list: HTMLElement,
+		event: TimelineEvent,
+		collapsedByDefault: boolean,
+		blockLine: number | undefined,
+	): void {
 		const item = list.createDiv({ cls: 'btl-item btl-event', attr: { role: 'listitem' } });
 		if (event.label) void this.renderInline(event.label, item.createDiv({ cls: 'btl-label' }));
 		this.renderMarker(item, event);
@@ -98,7 +111,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		const header = content.createDiv({ cls: 'btl-header' });
 		// Like every line of text in Obsidian, a title reads in the direction of its own text.
 		void this.renderInline(event.title, header.createDiv({ cls: 'btl-title', attr: { dir: 'auto' } }));
-		if (event.details) this.renderDetails(item, header, content, event, collapsedByDefault);
+		if (event.details) this.renderDetails(item, header, content, event, collapsedByDefault, blockLine);
 	}
 
 	/** The event's details, and the arrow button that shows or hides them. */
@@ -108,6 +121,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		content: HTMLElement,
 		event: TimelineEvent,
 		collapsedByDefault: boolean,
+		blockLine: number | undefined,
 	): void {
 		const toggle = header.createEl('button', {
 			cls: 'btl-toggle clickable-icon',
@@ -116,16 +130,18 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		setIcon(toggle, 'chevron-down');
 		void this.renderBlock(event.details, event.detailsLine, content.createDiv({ cls: 'btl-details' }));
 
-		const key = `${this.ctx.sourcePath}\n${event.label ?? ''}\n${event.title}`;
+		const key = buildCollapseKey(this.ctx.sourcePath, blockLine, 'event', event.line);
+		const transientKey = `event\0${event.line}`;
 		const show = (collapsed: boolean) => {
 			item.toggleClass('btl-collapsed', collapsed);
 			toggle.setAttr('aria-expanded', String(!collapsed));
 		};
 		const setCollapsed = (collapsed: boolean) => {
 			show(collapsed);
-			this.plugin.collapse.set(key, collapsed);
+			if (key) this.plugin.collapse.set(key, collapsed);
+			else this.transientCollapse.set(transientKey, collapsed);
 		};
-		show(this.plugin.collapse.get(key) ?? collapsedByDefault);
+		show((key ? this.plugin.collapse.get(key) : this.transientCollapse.get(transientKey)) ?? collapsedByDefault);
 		this.setters.push(setCollapsed);
 
 		toggle.addEventListener('click', (evt) => {
