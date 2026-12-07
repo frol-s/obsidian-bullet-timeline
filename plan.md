@@ -10,17 +10,17 @@ This plan covers the selected improvements for **Bullet Timeline** while adherin
 
 ## Summary of Scope & Recommended Order
 
-| # | Item | Area | Key Dependencies |
-| --- | --- | --- | --- |
-| 0 | Fix collapse state key collisions | State / Renderer | Prerequisite for section collapse & reverse order |
-| 6 | Line style option (`line:`) | Parser, Renderer, CSS | Independent |
-| 7 | Compact / dense spacing option (`spacing:`) | Parser, Renderer, CSS | Independent |
-| 8 | Explicit gap / break marker (`---`) | Parser, Renderer, CSS | Interacts with periods, `:first-child`/`:last-child`, `order` |
-| 1 | Reverse order (`order: reverse`) | Parser / Renderer | Interacts with periods, sections, breaks, task line mapping |
-| 4 | Section-level collapsing (and its periods) | CollapseMemory, Renderer, CSS | Depends on Item 0; interacts with periods & row indices |
-| 5 | Alternating layout (`layout: alternating`) | Parser, Settings, Renderer, CSS | Interacts with periods, sections, breaks, RTL |
-| 9 | Expand all / Collapse all controls or command | Renderer / Commands, CSS | Depends on Item 4 (if sections are also collapsible) |
-| 10 | Quick-insert event command | `insert.ts`, `main.ts` | Independent |
+| # | Item | Area | Key Dependencies | Status |
+| --- | --- | --- | --- | --- |
+| 0 | Fix collapse state key collisions | State / Renderer | Prerequisite for section collapse & reverse order | Done |
+| 6 | Line style option (`line:`) | Parser, Renderer, CSS | Independent | Done |
+| 7 | Compact / dense spacing option (`spacing:`) | Parser, Renderer, CSS | Independent | Done |
+| 8 | Explicit gap / break marker (`---`) | Parser, Renderer, CSS | Interacts with periods, `:first-child`/`:last-child`, `order` | |
+| 1 | Reverse order (`order: reverse`) | Parser / Renderer | Interacts with periods, sections, breaks, task line mapping | |
+| 4 | Section-level collapsing (and its periods) | CollapseMemory, Renderer, CSS | Depends on Item 0; interacts with periods & row indices | |
+| 5 | Alternating layout (`layout: alternating`) | Parser, Settings, Renderer, CSS | Interacts with periods, sections, breaks, RTL | |
+| 9 | Expand all / Collapse all controls and commands | Renderer / Commands, CSS | Depends on Item 4 | |
+| 10 | Quick-insert event command | `insert.ts`, `main.ts` | Independent | |
 
 Implementing in this order keeps each PR/step small, testable, and easy to screenshot-verify in Obsidian without regressions.
 

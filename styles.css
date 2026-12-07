@@ -151,6 +151,11 @@
 	display: none;
 }
 
+/* A written option wins over a CSS snippet, so every value sets its variable, including the defaults. */
+.bullet-timeline[data-line='solid'] {
+	--btl-line-style: solid;
+}
+
 .bullet-timeline[data-line='dashed'] {
 	--btl-line-style: dashed;
 }
@@ -168,6 +173,10 @@
 
 .bullet-timeline[data-spacing='compact'] {
 	--btl-spacing: 0.45em;
+}
+
+.bullet-timeline[data-spacing='normal'] {
+	--btl-spacing: 1em;
 }
 
 .bullet-timeline[data-spacing='relaxed'] {

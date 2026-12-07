@@ -164,7 +164,7 @@ Each title reads in the direction of its own text, like every line in Obsidian, 
 | Click a checkbox in the details | Check or uncheck that task in your note |
 | Click a link or tag | Opens it as usual |
 
-Events you show or hide stay that way while Obsidian is open, even when the note changes, for example after you check a task. Changing the **Collapse details** setting resets them all to the new default.
+Events you show or hide stay that way while Obsidian is open, even when the note changes, for example after you check a task. Each event is remembered by its line, so adding or removing lines inside a timeline, or above it in the note, can return some events to the default. Changing the **Collapse details** setting resets them all to the new default.
 
 Checking a task edits that line of your note. Before changing anything, the plugin checks that the block in the note still matches what's on screen; if the note changed in the meantime, it shows a notice and changes nothing. Tasks inside callouts and embedded notes work too.
 
@@ -199,7 +199,7 @@ Timelines use your theme's colors and fonts. To change them, add a [CSS snippet]
 | `--btl-accent` | `var(--color-accent)` | Marker color |
 | `--btl-line-color` | `var(--background-modifier-border)` | Line color |
 | `--btl-line-width` | `2px` | Line thickness |
-| `--btl-line-style` | `solid` | Line style used by `line: dashed` and `line: dotted` |
+| `--btl-line-style` | `solid` | Line style: `solid`, `dashed` or `dotted`. The `line` option sets it |
 | `--btl-marker-size` | `0.75em` | Size of the dots |
 | `--btl-rail-width` | `1.6em` | Width of the column holding the line |
 | `--btl-gap` | `0.7em` | Space between the label, the line and the content |
@@ -236,8 +236,8 @@ Classes and attributes for more detailed styling:
 | Class or attribute | Element |
 | --- | --- |
 | `.bullet-timeline` | The whole timeline; has `dir="ltr"` or `dir="rtl"` when the `direction` option is set |
-| `[data-line="dashed"]`, `[data-line="dotted"]`, `[data-line="none"]` | The timeline's line option |
-| `[data-spacing="compact"]`, `[data-spacing="relaxed"]` | The timeline's spacing option |
+| `.bullet-timeline[data-line="dashed"]` | A timeline with the `line` option, by its value |
+| `.bullet-timeline[data-spacing="compact"]` | A timeline with the `spacing` option, by its value |
 | `.btl-layout-split`, `.btl-layout-stacked` | The layout in use |
 | `.btl-event`, `.btl-section` | An event or a section |
 | `.btl-label`, `.btl-title`, `.btl-details` | Parts of an event |
