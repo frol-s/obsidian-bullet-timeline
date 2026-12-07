@@ -181,9 +181,12 @@
 	}
 
 	/* Details stay readable, aligned as usual, but sit next to the line like their title. */
-	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-details {
+	.bullet-timeline.btl-layout-alternating .btl-details {
 		width: fit-content;
 		max-width: 100%;
+	}
+
+	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-details {
 		margin-inline-start: auto;
 	}
 }
