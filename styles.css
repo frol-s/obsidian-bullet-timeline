@@ -18,6 +18,8 @@
 	--btl-label-color: var(--text-muted);
 	--btl-label-max-width: 30%;
 	--btl-label-scale: 0.85;
+	--btl-event-max-width: 14em;
+	--btl-details-max-height: 12em;
 	--btl-period-color: var(--color-orange);
 	--btl-lh: var(--line-height-normal, 1.5);
 	/* Height of an entry's first line; markers and line ends are centered on it. */
@@ -189,6 +191,147 @@
 	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-details {
 		margin-inline-start: auto;
 	}
+}
+
+/* ---------- Horizontal layout: the line runs along the top, one column per entry ---------- */
+
+/* Rows: period bands, the line, labels, then titles and details. */
+.bullet-timeline.btl-layout-horizontal .btl-list {
+	grid-template-columns: none;
+	grid-template-rows: auto var(--btl-rail-width) auto auto;
+	grid-auto-flow: column;
+	grid-auto-columns: max-content;
+	overflow-x: auto;
+	padding-bottom: 0.5em;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-item {
+	grid-column: auto;
+	grid-row: 2 / span 3;
+	max-inline-size: var(--btl-event-max-width);
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: var(--btl-rail-width) auto auto;
+	gap: 0;
+}
+
+@supports (grid-template-rows: subgrid) {
+	.bullet-timeline.btl-layout-horizontal .btl-item {
+		grid-template-rows: subgrid;
+	}
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-rail {
+	grid-column: 1;
+	grid-row: 1;
+	min-inline-size: var(--btl-rail-width);
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-label {
+	grid-column: 1;
+	grid-row: 2;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-content {
+	grid-column: 1;
+	grid-row: 3;
+}
+
+/* Half the spacing on each side centers the marker over the text and keeps the line unbroken. */
+.bullet-timeline.btl-layout-horizontal .btl-item > :is(.btl-label, .btl-content) {
+	padding: 0 calc(var(--btl-spacing) / 2);
+	text-align: center;
+}
+
+.bullet-timeline.btl-layout-horizontal :is(.btl-title, .btl-section-heading) {
+	text-align: center;
+}
+
+/* The arrow sits at the end of the title's column so it doesn't push the title off center. */
+.bullet-timeline.btl-layout-horizontal .btl-header {
+	position: relative;
+	justify-content: center;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-header:has(> .btl-toggle) {
+	padding-inline: 1.3em;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-header > .btl-toggle {
+	position: absolute;
+	inset-inline-end: 0;
+}
+
+/* Details stay readable, and their height is capped so one long event doesn't stretch every column. */
+.bullet-timeline.btl-layout-horizontal :is(.btl-details, .btl-section-body) {
+	max-block-size: var(--btl-details-max-height);
+	overflow-y: auto;
+	text-align: start;
+}
+
+.bullet-timeline.btl-layout-horizontal :is(.btl-list, .btl-details, .btl-section-body):focus-visible {
+	outline: 2px solid var(--background-modifier-border-focus);
+	outline-offset: -2px;
+}
+
+/* The line is horizontal, so it's drawn with a top border and placed with logical properties. */
+.bullet-timeline.btl-layout-horizontal .btl-rail::before,
+.bullet-timeline.btl-layout-horizontal .btl-rail::after {
+	top: calc(50% - var(--btl-line-width) / 2);
+	bottom: auto;
+	left: auto;
+	right: auto;
+	height: 0;
+	width: auto;
+	border-left: 0;
+	border-top: var(--btl-line-width) var(--btl-line-style) var(--btl-line-color);
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-rail::before {
+	inset-inline-start: 0;
+	inline-size: max(0px, calc(50% - var(--btl-marker-extent) / 2));
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-rail::after {
+	inset-inline-start: calc(50% + var(--btl-marker-extent) / 2);
+	inset-inline-end: 0;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-marker {
+	top: 50%;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-break > .btl-rail {
+	height: auto;
+	width: 2em;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-break-mark {
+	display: none;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-controls > .btl-rail {
+	height: auto;
+}
+
+.bullet-timeline.btl-layout-horizontal button.btl-control {
+	top: 50%;
+	left: auto;
+	inset-inline-start: calc((var(--btl-rail-width) - 1.4em) / 2);
+	transform: translateY(-50%);
+}
+
+/* Bands sit above the line and span their entries' columns; a long name widens them. */
+.bullet-timeline.btl-layout-horizontal .btl-period {
+	grid-column: var(--btl-period-start) / var(--btl-period-end);
+	grid-row: 1;
+	margin-block: 0 var(--btl-gap);
+	margin-inline: 0 3px;
+	padding: 0.25em 0.6em;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-period-name {
+	writing-mode: horizontal-tb;
+	transform: none;
 }
 
 /* ---------- Line: two segments that stop at the marker's edge ---------- */

@@ -1,6 +1,6 @@
 # Bullet Timeline examples
 
-Seven timelines to copy into a note and adapt. The [README](../README.md) explains the syntax, and the [reference](reference.md) has every rule.
+Eight timelines to copy into a note and adapt. The [README](../README.md) explains the syntax, and the [reference](reference.md) has every rule.
 
 - [Project roadmap](#project-roadmap): sections you can collapse, tasks, compact spacing and a dashed line
 - [World history](#world-history): eras as colored periods, with events on alternating sides
@@ -9,6 +9,7 @@ Seven timelines to copy into a note and adapt. The [README](../README.md) explai
 - [Recipe](#recipe): numbered steps, an intro, a dotted line and relaxed spacing
 - [Arabic history](#arabic-history): right to left
 - [Changelog](#changelog): newest first, with a break for a long pause
+- [School year](#school-year): a horizontal line, with a period for each term
 
 Examples without `line`, `spacing` or `order` use the defaults: `line: solid`, `spacing: normal` and `order: normal`. Every timeline with details or collapsible sections gets a double arrow on its line, above the first entry, that collapses or expands everything at once.
 
@@ -160,3 +161,23 @@ order: reverse
 ````
 
 <img src="images/changelog.png" alt="A changelog with the newest release first, v2.1 down to v1.0, and a break of three dots between v2.0 and v1.1" width="258">
+
+## School year
+
+`layout: horizontal` runs the line left to right, with one column per entry. Periods become bands above the line, and the timeline scrolls sideways when it doesn't fit.
+
+````markdown
+```bullet-timeline
+layout: horizontal
+::: Fall term {orange}
+- Sep 2 | Classes start
+- Oct 14 | Midterms
+	- Math and history
+- Dec 16 | Finals
+::: Spring term {green}
+- Jan 12 | Classes start
+- Jun 20 | 🎓 Graduation
+```
+````
+
+<img src="images/school-year.png" alt="A school year along a horizontal line, with an orange Fall term band and a green Spring term band above the line" width="636">

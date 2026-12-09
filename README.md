@@ -82,7 +82,7 @@ spacing: compact
 
 | Option | Values |
 | --- | --- |
-| `layout` | `split` (default) puts labels beside the line. `stacked` puts them above the titles. `alternating` puts the line in the middle, with events on alternating sides |
+| `layout` | `split` (default) puts labels beside the line. `stacked` puts them above the titles. `alternating` puts the line in the middle, with events on alternating sides. `horizontal` runs the line left to right, with one column per entry |
 | `collapsed` | `true` starts with the details hidden. `false` (default) shows them |
 | `direction` | `ltr` or `rtl`. Without it, a timeline follows the note's direction |
 | `line` | `solid` (default), `dashed`, `dotted` or `none` |
@@ -135,7 +135,7 @@ Requires Obsidian 1.5.8 or newer. The plugin doesn't use desktop-only features, 
 
 ## Learn more
 
-- **[Examples](docs/examples.md):** seven timelines to copy, covering every layout, option and kind of entry.
+- **[Examples](docs/examples.md):** eight timelines to copy, covering every layout, option and kind of entry.
 - **[Reference](docs/reference.md):** every rule and setting, styling, troubleshooting and development.
 
 ## License
