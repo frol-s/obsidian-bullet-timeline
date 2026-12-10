@@ -305,6 +305,26 @@
 	align-items: center;
 }
 
+/*
+ * Arrows point where the content goes when clicked: details appear below the title and fold back up, and a
+ * section's columns appear toward the end and fold back toward the start.
+ */
+.bullet-timeline.btl-layout-horizontal .btl-event .btl-toggle .svg-icon {
+	transform: rotate(180deg);
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-event.btl-collapsed .btl-toggle .svg-icon {
+	transform: rotate(0deg);
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-section .btl-toggle .svg-icon {
+	transform: rotate(calc(var(--btl-dir) * 90deg));
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-section.btl-collapsed .btl-toggle .svg-icon {
+	transform: rotate(calc(var(--btl-dir) * -90deg));
+}
+
 /* Details stay readable, and their height is capped so one long event doesn't stretch every column. */
 .bullet-timeline.btl-layout-horizontal :is(.btl-details, .btl-section-body) {
 	max-block-size: var(--btl-details-max-height);
@@ -419,6 +439,15 @@
 .bullet-timeline.btl-layout-horizontal-alternating .btl-rail,
 .bullet-timeline.btl-layout-horizontal-alternating :is(.btl-controls, .btl-break) > .btl-rail {
 	grid-row: 2;
+}
+
+/* Above the line, details appear above the title, so the arrows point the other way. */
+.bullet-timeline.btl-layout-horizontal-alternating .btl-event[data-side='start'] .btl-toggle .svg-icon {
+	transform: rotate(0deg);
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-event[data-side='start'].btl-collapsed .btl-toggle .svg-icon {
+	transform: rotate(180deg);
 }
 
 /* On both sides of the line the stem runs along whatever is there: a label or the text. */
