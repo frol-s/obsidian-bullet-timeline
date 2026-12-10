@@ -352,6 +352,60 @@
 	transform: none;
 }
 
+/* ---------- Horizontal alternating layout: the line in the middle, events above and below ---------- */
+
+/*
+ * Builds on the horizontal layout. Each entry has three rows: above the line, the line, and below it.
+ * An event's text goes on its own side and its label on the other, so both sit right against the line.
+ */
+.bullet-timeline.btl-layout-horizontal-alternating .btl-list {
+	grid-template-rows: auto auto var(--btl-rail-width) auto;
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item {
+	grid-row: 2 / span 3;
+	grid-template-rows: auto var(--btl-rail-width) auto;
+}
+
+@supports (grid-template-rows: subgrid) {
+	.bullet-timeline.btl-layout-horizontal-alternating .btl-item {
+		grid-template-rows: subgrid;
+	}
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-rail,
+.bullet-timeline.btl-layout-horizontal-alternating :is(.btl-controls, .btl-break) > .btl-rail {
+	grid-row: 2;
+}
+
+/* Events below the line, and sections: the label above the line, the text below it. */
+.bullet-timeline.btl-layout-horizontal-alternating .btl-label {
+	grid-row: 1;
+	align-self: end;
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-content,
+.bullet-timeline.btl-layout-horizontal-alternating .btl-section > .btl-content {
+	grid-row: 3;
+}
+
+/* Events above the line: the title next to the line and its details above it, so opening them never moves the title. */
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item[data-side='start'] > .btl-content {
+	grid-row: 1;
+	align-self: end;
+	display: flex;
+	flex-direction: column-reverse;
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item[data-side='start'] > .btl-label {
+	grid-row: 3;
+	align-self: start;
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item[data-side='start']:not(.btl-collapsed) .btl-details {
+	margin: 0 0 0.15em;
+}
+
 /* ---------- Line: two segments that stop at the marker's edge ---------- */
 
 .bullet-timeline .btl-rail::before,

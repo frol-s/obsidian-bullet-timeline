@@ -17,16 +17,23 @@ const LAYOUT_OPTIONS: Record<TimelineLayout, string> = {
 	stacked: 'Labels above the title',
 	alternating: 'Events on alternating sides',
 	horizontal: 'Events along a horizontal line',
+	'horizontal-alternating': 'Events on alternating sides of a horizontal line',
 };
 
 const LAYOUT_DESC =
 	'Where labels and events go. A timeline can override this with "layout: split", "layout: stacked", ' +
-	'"layout: alternating" or "layout: horizontal".';
+	'"layout: alternating", "layout: horizontal" or "layout: horizontal-alternating".';
 const COLLAPSED_DESC =
 	'Start with details hidden. A timeline can override this with "collapsed: true" or "collapsed: false".';
 
 function isLayout(value: unknown): value is TimelineLayout {
-	return value === 'split' || value === 'stacked' || value === 'alternating' || value === 'horizontal';
+	return (
+		value === 'split' ||
+		value === 'stacked' ||
+		value === 'alternating' ||
+		value === 'horizontal' ||
+		value === 'horizontal-alternating'
+	);
 }
 
 export function sanitizeSettings(data: unknown): BulletTimelineSettings {

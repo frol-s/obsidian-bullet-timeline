@@ -86,7 +86,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 
 		const parsed = parseTimeline(this.source);
 		const layout = parsed.options.layout ?? this.plugin.settings.layout;
-		this.horizontal = layout === 'horizontal';
+		this.horizontal = layout === 'horizontal' || layout === 'horizontal-alternating';
 		const collapsedByDefault = parsed.options.collapsed ?? this.plugin.settings.collapsed;
 		const blockLine = this.ctx.getSectionInfo(this.containerEl)?.lineStart;
 		if (this.collapseGeneration !== this.plugin.collapse.generation) {
@@ -95,6 +95,8 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		}
 
 		const root = this.containerEl.createDiv({ cls: ['bullet-timeline', `btl-layout-${layout}`] });
+		// The alternating version builds on the horizontal layout's styles.
+		if (layout === 'horizontal-alternating') root.addClass('btl-layout-horizontal');
 		// Without the option, the timeline follows the note, including Obsidian's right-to-left setting.
 		if (parsed.options.direction) root.setAttr('dir', parsed.options.direction);
 		if (parsed.options.line) root.setAttr('data-line', parsed.options.line);
@@ -388,7 +390,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		}
 	}
 
-	/** In the horizontal layout these boxes have a capped height, so the keyboard needs to reach them. */
+	/** In the horizontal layouts these boxes have a capped height, so the keyboard needs to reach them. */
 	private scrollable(el: HTMLElement): HTMLElement {
 		if (this.horizontal) el.setAttr('tabindex', '0');
 		return el;

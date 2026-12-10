@@ -82,7 +82,7 @@ spacing: compact
 
 | Option | Values |
 | --- | --- |
-| `layout` | `split` (default) puts labels beside the line. `stacked` puts them above the titles. `alternating` puts the line in the middle, with events on alternating sides. `horizontal` runs the line left to right, with one column per entry |
+| `layout` | `split` (default) puts labels beside the line. `stacked` puts them above the titles. `alternating` puts the line in the middle, with events on alternating sides. `horizontal` runs the line left to right, with one column per entry. `horizontal-alternating` puts events above and below it |
 | `collapsed` | `true` starts with the details hidden. `false` (default) shows them |
 | `direction` | `ltr` or `rtl`. Without it, a timeline follows the note's direction |
 | `line` | `solid` (default), `dashed`, `dotted` or `none` |

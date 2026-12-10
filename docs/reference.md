@@ -13,6 +13,7 @@ Every rule, setting and styling hook, plus notes for developers. For a short int
 - [Options](#options)
   - [Alternating layout](#alternating-layout)
   - [Horizontal layout](#horizontal-layout)
+  - [Horizontal alternating layout](#horizontal-alternating-layout)
   - [Reverse order](#reverse-order)
 - [Right-to-left languages](#right-to-left-languages)
 - [Using a timeline](#using-a-timeline)
@@ -165,7 +166,7 @@ order: reverse
 
 | Option | Values | Default | What it does |
 | --- | --- | --- | --- |
-| `layout` | `split`, `stacked`, `alternating`, `horizontal` | `split`\* | `split` puts labels in a column beside the line. `stacked` puts each label above its title. `alternating` puts the line in the middle, with events on alternating sides. `horizontal` runs the line left to right, with one column per entry. |
+| `layout` | `split`, `stacked`, `alternating`, `horizontal`, `horizontal-alternating` | `split`\* | `split` puts labels in a column beside the line. `stacked` puts each label above its title. `alternating` puts the line in the middle, with events on alternating sides. `horizontal` runs the line left to right, with one column per entry. `horizontal-alternating` does the same with events above and below the line. |
 | `collapsed` | `true`, `false` | `false`\* | Start with every event's details hidden. |
 | `direction` | `ltr`, `rtl` | The note's direction | Draw the timeline left to right or right to left. |
 | `line` | `solid`, `dashed`, `dotted`, `none` | `solid` | Change or hide the timeline's rail line. |
@@ -202,6 +203,18 @@ Write options exactly as shown, in lowercase. A value that isn't listed, such as
 - **Right to left** mirrors everything, including where scrolling starts.
 - **It stays horizontal at every width.** In a narrow pane, use `layout: stacked` instead.
 - **In print and PDF export**, a timeline wider than the page is cut off at its edge.
+
+### Horizontal alternating layout
+
+`layout: horizontal-alternating` works like `horizontal`, but the line runs through the middle and events take turns below and above it, starting below.
+
+- **Labels go on the other side of the line**, so an event above the line has its label just below it.
+- **Above the line, the title sits next to the line** and the details open upward, so opening them never moves the title.
+- **Sections stay below the line**, and the first event after each section starts below.
+- **Breaks sit on the line** and don't change whose turn it is.
+- **Collapsing a section** lets the events that are still visible take turns again.
+- **Periods are bands along the top**, above every event.
+- Scrolling, widths, details and right to left work as in the [horizontal layout](#horizontal-layout).
 
 ### Reverse order
 
@@ -268,7 +281,7 @@ Assign hotkeys to any of these in **Settings → Hotkeys**.
 
 | Setting | Options | Default |
 | --- | --- | --- |
-| Layout | Labels beside the line (`split`), Labels above the title (`stacked`), Events on alternating sides (`alternating`), Events along a horizontal line (`horizontal`) | Labels beside the line |
+| Layout | Labels beside the line (`split`), Labels above the title (`stacked`), Events on alternating sides (`alternating`), Events along a horizontal line (`horizontal`), Events on alternating sides of a horizontal line (`horizontal-alternating`) | Labels beside the line |
 | Collapse details | On or off | Off |
 
 Changing a setting updates every open timeline. To draw timelines right to left, use Obsidian's own **Right-to-left (RTL)** editor setting, or `direction: rtl` in a timeline.
@@ -324,8 +337,8 @@ Classes and attributes for more detailed styling:
 | `.bullet-timeline` | The whole timeline; has `dir="ltr"` or `dir="rtl"` when the `direction` option is set |
 | `.bullet-timeline[data-line="dashed"]` | A timeline with the `line` option, by its value |
 | `.bullet-timeline[data-spacing="compact"]` | A timeline with the `spacing` option, by its value |
-| `.btl-layout-split`, `.btl-layout-stacked`, `.btl-layout-alternating`, `.btl-layout-horizontal` | The layout in use |
-| `[data-side="start"]`, `[data-side="end"]` | An event's side of the line in the alternating layout |
+| `.btl-layout-split`, `.btl-layout-stacked`, `.btl-layout-alternating`, `.btl-layout-horizontal`, `.btl-layout-horizontal-alternating` | The layout in use. The horizontal alternating layout has both horizontal classes |
+| `[data-side="start"]`, `[data-side="end"]` | An event's side of the line in the alternating layouts: `end` is below the line in the horizontal one |
 | `.btl-event`, `.btl-section`, `.btl-break` | An event, a section or a break |
 | `.btl-label`, `.btl-title`, `.btl-details` | Parts of an event |
 | `.btl-marker-dot`, `.btl-marker-number`, `.btl-marker-task`, `.btl-marker-section` | Marker kinds |
