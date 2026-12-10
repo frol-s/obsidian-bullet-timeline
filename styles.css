@@ -236,6 +236,11 @@
 	grid-row: 3;
 }
 
+/* Sections have no label, so the heading starts right under its square. */
+.bullet-timeline.btl-layout-horizontal .btl-section > .btl-content {
+	grid-row: 2 / span 2;
+}
+
 /* Half the spacing on each side centers the marker over the text and keeps the line unbroken. */
 .bullet-timeline.btl-layout-horizontal .btl-item > :is(.btl-label, .btl-content) {
 	padding: 0 calc(var(--btl-spacing) / 2);
