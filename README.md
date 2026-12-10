@@ -1,12 +1,12 @@
 # Bullet Timeline
 
-An [Obsidian](https://obsidian.md) plugin that turns a bullet list into a vertical timeline. Each bullet is an event, the text before a `|` goes beside the line, and the lines indented under a bullet are its details.
+An [Obsidian](https://obsidian.md) plugin that turns a bullet list into a timeline, down the page or across it. Each bullet is an event, the text before a `|` is its label, and the lines indented under a bullet are its details.
 
-![A project timeline with dates beside the line, two colored period bands, checkboxes and details under the events](docs/images/showcase.png)
+![The same project timeline twice: first vertical, with dates beside the line and period bands on the side, then horizontal, with period bands above the line and each event in its own column](docs/images/showcase.png)
 
 ## Quick start
 
-Put a bullet list in a code block whose language is `bullet-timeline`. This is the Markdown for the timeline above:
+Put a bullet list in a code block whose language is `bullet-timeline`. This is the Markdown for the timelines above. For the horizontal one, add `layout: horizontal` as the first line.
 
 ````markdown
 ```bullet-timeline
@@ -32,7 +32,7 @@ The timeline shows in Live Preview and Reading view. To start one quickly, run *
 | Write | To get |
 | --- | --- |
 | `- Title` | An event on the line |
-| `- Label \| Title` | A label beside the line, such as a date |
+| `- Label \| Title` | A label next to the marker, such as a date |
 | Lines indented under a bullet | The event's details. Click the arrow to hide or show them |
 | `- [ ] Title` or `- [x] Title` | A checkbox on the line that checks off the task in your note |
 | `1. Title` | A numbered marker |
@@ -45,7 +45,7 @@ Nothing is guessed from your text. A bullet has a label only when it has a `|`, 
 
 ## Periods
 
-A `::: Name` line starts a period: a colored band with its name turned on its side. The next `:::` line ends it, and if that line has a name, it also starts the next period. To pick a color, add `{red}`, `{orange}`, `{yellow}`, `{green}`, `{cyan}`, `{blue}`, `{purple}` or `{pink}`.
+A `::: Name` line starts a period: a colored band beside its events, with its name turned on its side. In horizontal timelines the band runs above the line. The next `:::` line ends it, and if that line has a name, it also starts the next period. To pick a color, add `{red}`, `{orange}`, `{yellow}`, `{green}`, `{cyan}`, `{blue}`, `{purple}` or `{pink}`.
 
 ````markdown
 ```bullet-timeline
@@ -89,11 +89,11 @@ spacing: compact
 | `spacing` | `compact`, `normal` (default) or `relaxed` |
 | `order` | `reverse` shows the newest entry first. `normal` (default) keeps the order you wrote |
 
-You can change the defaults for `layout` and `collapsed` in **Settings → Bullet Timeline**. The [examples](docs/examples.md) show every `line` and `spacing` value in use.
+A horizontal timeline scrolls sideways when it doesn't fit. You can change the defaults for `layout` and `collapsed` in **Settings → Bullet Timeline**. The [examples](docs/examples.md) show every `line` and `spacing` value in use.
 
 ## Right-to-left languages
 
-With Obsidian's **Right-to-left (RTL)** editor setting on, timelines are drawn right to left: the line, labels and period bands are on the right. To draw one timeline right to left, add `direction: rtl`.
+With Obsidian's **Right-to-left (RTL)** editor setting on, timelines are drawn right to left: the line, labels and period bands are on the right, and horizontal timelines start on the right. To draw one timeline right to left, add `direction: rtl`.
 
 ````markdown
 ```bullet-timeline

@@ -4,14 +4,14 @@ Eight timelines to copy into a note and adapt. The [README](../README.md) explai
 
 - [Project roadmap](#project-roadmap): sections you can collapse, tasks, compact spacing and a dashed line
 - [World history](#world-history): eras as colored periods, with events on alternating sides
-- [Trip itinerary](#trip-itinerary): a period for each city
+- [Trip itinerary](#trip-itinerary): a period for each city, with days above and below a horizontal line
 - [Daily schedule](#daily-schedule): times as labels and no line
 - [Recipe](#recipe): numbered steps, an intro, a dotted line and relaxed spacing
 - [Arabic history](#arabic-history): right to left
 - [Changelog](#changelog): newest first, with a break for a long pause
 - [School year](#school-year): a horizontal line, with a period for each term
 
-Examples without `line`, `spacing` or `order` use the defaults: `line: solid`, `spacing: normal` and `order: normal`. Every timeline with details or collapsible sections gets a double arrow on its line, above the first entry, that collapses or expands everything at once.
+Examples without `line`, `spacing` or `order` use the defaults: `line: solid`, `spacing: normal` and `order: normal`. Every timeline with details or collapsible sections gets a double arrow at the start of its line that collapses or expands everything at once.
 
 ## Project roadmap
 
@@ -63,10 +63,11 @@ layout: alternating
 
 ## Trip itinerary
 
-A period for each city, and each day's plans in its details.
+A period for each city, and each day's plans in its details. `layout: horizontal-alternating` puts the days above and below the line, so long details don't crowd each other.
 
 ````markdown
 ```bullet-timeline
+layout: horizontal-alternating
 ::: Lisbon {orange}
 - Day 1 | ✈️ Arrive
 	- Check in at the hotel in Alfama
@@ -80,7 +81,7 @@ A period for each city, and each day's plans in its details.
 ```
 ````
 
-<img src="images/trip.png" alt="A four-day trip with an orange Lisbon period and a blue Porto period" width="404">
+<img src="images/trip.png" alt="A four-day trip along a horizontal line, with days alternating above and below it, under an orange Lisbon band and a blue Porto band" width="881">
 
 ## Daily schedule
 
