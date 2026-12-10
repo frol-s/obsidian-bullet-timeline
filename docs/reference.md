@@ -195,7 +195,7 @@ Write options exactly as shown, in lowercase. A value that isn't listed, such as
 - **Keyboard:** Tab to the timeline, or to a details box with its own scrollbar, and scroll with the arrow keys.
 - **Each event is as wide as its content**, up to `--btl-event-max-width`. Longer titles wrap.
 - **Details** show below the title, up to `--btl-details-max-height` tall, and scroll inside. A section's text is capped the same way. Hiding them makes the timeline shorter, but each column keeps its width, so nothing moves sideways.
-- **Labels, titles and markers are centered** in their column. Details stay aligned to the start.
+- **Each marker sits at the start of its column**, and a light stem drops from it along the label, title and details. The stem ends where the text ends, so you can see what belongs to which marker. It uses the line's color.
 - **Sections** get their own column, with the square marker on the line and the heading below. Collapsing one removes its columns.
 - **Periods** are bands above the line, across their entries' columns. A long name widens them.
 - **Breaks** pause the line around three dots, as in the other layouts.
@@ -208,7 +208,7 @@ Write options exactly as shown, in lowercase. A value that isn't listed, such as
 
 `layout: horizontal-alternating` works like `horizontal`, but the line runs through the middle and events take turns below and above it, starting below.
 
-- **Labels go on the other side of the line**, so an event above the line has its label just below it.
+- **Labels go on the other side of the line**, so an event above the line has its label just below it. Stems run up or down from the marker along whatever is on each side.
 - **Above the line, the title sits next to the line** and the details open upward, so opening them never moves the title.
 - **Sections stay below the line**, and the first event after each section starts below.
 - **Breaks sit on the line** and don't change whose turn it is.

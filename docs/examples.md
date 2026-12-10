@@ -180,4 +180,4 @@ layout: horizontal
 ```
 ````
 
-<img src="images/school-year.png" alt="A school year along a horizontal line, with an orange Fall term band and a green Spring term band above the line" width="636">
+<img src="images/school-year.png" alt="A school year along a horizontal line, with an orange Fall term band and a green Spring term band above the line, and a light stem from each marker down along its date and title" width="750">

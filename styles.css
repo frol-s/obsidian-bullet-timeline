@@ -241,29 +241,68 @@
 	grid-row: 2 / span 2;
 }
 
-/* Half the spacing on each side centers the marker over the text and keeps the line unbroken. */
+/*
+ * Each marker sits at the start of its column, and a light stem drops from it along the label, title and
+ * details. The stem ends where the text ends, so it shows what belongs to which marker.
+ */
 .bullet-timeline.btl-layout-horizontal .btl-item > :is(.btl-label, .btl-content) {
-	padding: 0 calc(var(--btl-spacing) / 2);
-	text-align: center;
+	margin-inline-start: calc(var(--btl-rail-width) / 2 - 0.5px);
+	padding-block: 0;
+	padding-inline: 0.6em var(--btl-spacing);
+	text-align: start;
 }
 
-.bullet-timeline.btl-layout-horizontal :is(.btl-title, .btl-section-heading) {
-	text-align: center;
+.bullet-timeline.btl-layout-horizontal .btl-item > .btl-content {
+	align-self: start;
+	border-inline-start: 1px solid var(--btl-line-color);
 }
 
 /*
- * The arrow follows the title's text and is centered on it, even when the title wraps. An empty space as wide
- * as the arrow on the other side keeps the title centered over its marker.
+ * Whatever sits right against the line reaches up (or down) to the marker's edge, so the stem touches it.
+ * The padding gives back the space, so the text doesn't move.
  */
-.bullet-timeline.btl-layout-horizontal .btl-header {
-	align-items: center;
-	justify-content: center;
+.bullet-timeline.btl-layout-horizontal .btl-item {
+	--btl-stem-reach: calc(var(--btl-rail-width) / 2 - var(--btl-marker-extent) / 2);
 }
 
-.bullet-timeline.btl-layout-horizontal .btl-header:has(> .btl-toggle)::before {
+/* Labels are smaller, so their em-based offsets are scaled back to line up with the marker and the title. */
+.bullet-timeline.btl-layout-horizontal .btl-item > .btl-label {
+	--btl-stem-reach: calc((var(--btl-rail-width) / 2 - var(--btl-marker-extent) / 2) / var(--btl-label-scale));
+	margin-inline-start: calc(var(--btl-rail-width) / 2 / var(--btl-label-scale) - 0.5px);
+	padding-inline: calc(0.6em / var(--btl-label-scale)) calc(var(--btl-spacing) / var(--btl-label-scale));
+}
+
+/* The stem also crosses the labels row, so it reaches the title even when the event has no label. */
+.bullet-timeline.btl-layout-horizontal:not(.btl-layout-horizontal-alternating) .btl-event::after {
 	content: '';
-	flex: none;
-	width: 1.3em;
+	grid-column: 1;
+	grid-row: 2;
+	margin-block-start: calc(-1 * var(--btl-stem-reach));
+	margin-inline-start: calc(var(--btl-rail-width) / 2 - 0.5px);
+	border-inline-start: 1px solid var(--btl-line-color);
+	pointer-events: none;
+}
+
+.bullet-timeline.btl-layout-horizontal:not(.btl-layout-horizontal-alternating) .btl-section > .btl-content,
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item > :is(.btl-label, .btl-content) {
+	margin-block-start: calc(-1 * var(--btl-stem-reach));
+	padding-block-start: var(--btl-stem-reach);
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item > .btl-label,
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item[data-side='start'] > .btl-content {
+	margin-block: 0 calc(-1 * var(--btl-stem-reach));
+	padding-block: 0 var(--btl-stem-reach);
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item[data-side='start'] > .btl-label {
+	margin-block: calc(-1 * var(--btl-stem-reach)) 0;
+	padding-block: var(--btl-stem-reach) 0;
+}
+
+/* The arrow follows the title, centered on it even when the title wraps. */
+.bullet-timeline.btl-layout-horizontal .btl-header {
+	align-items: center;
 }
 
 /* Details stay readable, and their height is capped so one long event doesn't stretch every column. */
@@ -302,16 +341,20 @@
 
 .bullet-timeline.btl-layout-horizontal .btl-rail::before {
 	inset-inline-start: 0;
-	inline-size: max(0px, calc(50% - var(--btl-marker-extent) / 2));
+	inline-size: max(0px, calc(var(--btl-rail-width) / 2 - var(--btl-marker-extent) / 2));
 }
 
 .bullet-timeline.btl-layout-horizontal .btl-rail::after {
-	inset-inline-start: calc(50% + var(--btl-marker-extent) / 2);
+	inset-inline-start: calc(var(--btl-rail-width) / 2 + var(--btl-marker-extent) / 2);
 	inset-inline-end: 0;
 }
 
+/* Wider markers, such as long numbers, grow toward the end and keep their start on the stem. */
 .bullet-timeline.btl-layout-horizontal .btl-marker {
 	top: 50%;
+	left: auto;
+	inset-inline-start: calc(var(--btl-rail-width) / 2 - var(--btl-marker-extent) / 2);
+	transform: translateY(-50%);
 }
 
 .bullet-timeline.btl-layout-horizontal .btl-break > .btl-rail {
@@ -376,6 +419,11 @@
 .bullet-timeline.btl-layout-horizontal-alternating .btl-rail,
 .bullet-timeline.btl-layout-horizontal-alternating :is(.btl-controls, .btl-break) > .btl-rail {
 	grid-row: 2;
+}
+
+/* On both sides of the line the stem runs along whatever is there: a label or the text. */
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item > .btl-label {
+	border-inline-start: 1px solid var(--btl-line-color);
 }
 
 /* Events below the line, and sections: the label above the line, the text below it. */
