@@ -195,7 +195,7 @@ Write options exactly as shown, in lowercase. A value that isn't listed, such as
 - **Keyboard:** Tab to the timeline, or to a details box with its own scrollbar, and scroll with the arrow keys.
 - **Each event is as wide as its content**, up to `--btl-event-max-width`. Longer titles wrap.
 - **Details** show below the title, up to `--btl-details-max-height` tall, and scroll inside. A section's text is capped the same way. Hiding them makes the timeline shorter, but each column keeps its width, so nothing moves sideways.
-- **Each marker sits at the start of its column**, and a light stem drops from it along the label, title and details. The stem ends where the text ends, so you can see what belongs to which marker. It uses the line's color.
+- **Each marker sits at the start of its column**, and a light stem drops from it along the label, title and details. The stem ends where the text ends, so you can see what belongs to which marker. It's drawn like the line, so `line` changes or hides it too.
 - **Sections** get their own column, with the square marker on the line and the heading below. Collapsing one removes its columns.
 - **Arrows point where the content goes** when you click them: down to show details and up to hide them (the other way above the line in the alternating version), and toward the end to show a section's columns and toward the start to hide them.
 - **Periods** are bands above the line, across their entries' columns. A long name widens them.

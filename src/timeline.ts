@@ -53,6 +53,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 	private collapsedSections = new Set<number>();
 	private view: ListView | null = null;
 	private horizontal = false;
+	private alternating = false;
 	/** Markdown renders of the current draw, so the scroll position is restored once the widths are final. */
 	private pending: Promise<void>[] = [];
 
@@ -87,6 +88,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		const parsed = parseTimeline(this.source);
 		const layout = parsed.options.layout ?? this.plugin.settings.layout;
 		this.horizontal = layout === 'horizontal' || layout === 'horizontal-alternating';
+		this.alternating = layout === 'alternating';
 		const collapsedByDefault = parsed.options.collapsed ?? this.plugin.settings.collapsed;
 		const blockLine = this.ctx.getSectionInfo(this.containerEl)?.lineStart;
 		if (this.collapseGeneration !== this.plugin.collapse.generation) {
@@ -199,6 +201,12 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 			const side = layout.sides.get(index);
 			if (side) item.setAttr('data-side', side);
 			else item.removeAttribute('data-side');
+			// On the start side of the alternating layout the arrow goes before the title, on the outer side.
+			const toggle = item.querySelector(':scope > .btl-content > .btl-header > .btl-toggle');
+			if (this.alternating && toggle?.parentElement) {
+				if (side === 'start') toggle.parentElement.prepend(toggle);
+				else toggle.parentElement.append(toggle);
+			}
 		}
 		view.items.get(layout.visible[0] ?? -1)?.addClass('btl-first');
 		view.items.get(layout.visible[layout.visible.length - 1] ?? -1)?.addClass('btl-last');

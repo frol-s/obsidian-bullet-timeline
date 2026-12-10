@@ -50,7 +50,7 @@
 }
 
 /* Titles read in their own direction (dir="auto") but always line up toward the line. */
-.bullet-timeline :is(.btl-title, .btl-section-heading) {
+.bullet-timeline .btl-header {
 	text-align: var(--btl-start);
 }
 
@@ -175,10 +175,6 @@
 	}
 
 	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-header {
-		flex-direction: row-reverse;
-	}
-
-	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-title {
 		text-align: var(--btl-end);
 	}
 
@@ -254,7 +250,7 @@
 
 .bullet-timeline.btl-layout-horizontal .btl-item > .btl-content {
 	align-self: start;
-	border-inline-start: 1px solid var(--btl-line-color);
+	border-inline-start: var(--btl-stem);
 }
 
 /*
@@ -263,6 +259,15 @@
  */
 .bullet-timeline.btl-layout-horizontal .btl-item {
 	--btl-stem-reach: calc(var(--btl-rail-width) / 2 - var(--btl-marker-extent) / 2);
+}
+
+/* Stems are drawn like the line, so "line:" changes them too. */
+.bullet-timeline.btl-layout-horizontal {
+	--btl-stem: 1px var(--btl-line-style) var(--btl-line-color);
+}
+
+.bullet-timeline.btl-layout-horizontal[data-line='none'] {
+	--btl-stem: none;
 }
 
 /* Labels are smaller, so their em-based offsets are scaled back to line up with the marker and the title. */
@@ -279,7 +284,7 @@
 	grid-row: 2;
 	margin-block-start: calc(-1 * var(--btl-stem-reach));
 	margin-inline-start: calc(var(--btl-rail-width) / 2 - 0.5px);
-	border-inline-start: 1px solid var(--btl-line-color);
+	border-inline-start: var(--btl-stem);
 	pointer-events: none;
 }
 
@@ -298,11 +303,6 @@
 .bullet-timeline.btl-layout-horizontal-alternating .btl-item[data-side='start'] > .btl-label {
 	margin-block: calc(-1 * var(--btl-stem-reach)) 0;
 	padding-block: var(--btl-stem-reach) 0;
-}
-
-/* The arrow follows the title, centered on it even when the title wraps. */
-.bullet-timeline.btl-layout-horizontal .btl-header {
-	align-items: center;
 }
 
 /*
@@ -452,7 +452,7 @@
 
 /* On both sides of the line the stem runs along whatever is there: a label or the text. */
 .bullet-timeline.btl-layout-horizontal-alternating .btl-item > .btl-label {
-	border-inline-start: 1px solid var(--btl-line-color);
+	border-inline-start: var(--btl-stem);
 }
 
 /* Events below the line, and sections: the label above the line, the text below it. */
@@ -689,27 +689,43 @@
 
 /* ---------- Titles and details ---------- */
 
+/* The title is inline text, so its arrow follows the last word even when the title wraps. */
 .bullet-timeline .btl-header {
-	display: flex;
-	align-items: flex-start;
-	gap: 0.3em;
 	min-height: var(--btl-first-line);
+	line-height: var(--btl-lh);
+}
+
+.bullet-timeline :is(.btl-title, .btl-section-heading) {
+	display: inline;
 }
 
 .bullet-timeline .btl-title {
-	min-width: 0;
 	font-weight: var(--font-semibold);
 	line-height: var(--btl-lh);
 	overflow-wrap: anywhere;
 }
 
 .bullet-timeline button.btl-toggle {
-	flex: none;
+	display: inline-flex;
+	vertical-align: top;
 	height: var(--btl-first-line);
 	width: 1.3em;
 	padding: 0;
 	color: var(--text-faint);
 	--icon-size: 0.95em;
+}
+
+/* The space between the title and its arrow, which comes first on the start side of the alternating layout. */
+.bullet-timeline .btl-header > .btl-title:not(:last-child) {
+	margin-inline-end: 0.3em;
+}
+
+.bullet-timeline .btl-header > .btl-section-heading:not(:last-child) {
+	margin-inline-end: calc(0.3em / 1.15);
+}
+
+.bullet-timeline .btl-header > .btl-toggle:first-child + .btl-title {
+	margin-inline-start: 0.3em;
 }
 
 .bullet-timeline button.btl-toggle:hover {
@@ -729,6 +745,17 @@
 
 .bullet-timeline .btl-details {
 	margin-top: 0.15em;
+}
+
+/*
+ * Each line of details reads in its own direction, as everywhere in Obsidian. In right-to-left timelines the
+ * details shrink to their text and sit next to the line, so a left-to-right line stays beside its title.
+ */
+@container style(--btl-dir: -1) {
+	.bullet-timeline :is(.btl-details, .btl-section-body) {
+		width: fit-content;
+		max-width: 100%;
+	}
 }
 
 .bullet-timeline .btl-collapsed .btl-details {
@@ -761,10 +788,6 @@
 .bullet-timeline .btl-section-body {
 	margin-top: 0.1em;
 	color: var(--text-muted);
-}
-
-.bullet-timeline .btl-section-heading {
-	min-width: 0;
 }
 
 .bullet-timeline .btl-section.btl-collapsed .btl-section-body {
