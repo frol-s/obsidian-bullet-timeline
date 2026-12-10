@@ -268,6 +268,15 @@
 	text-align: start;
 }
 
+/* Collapsed details still take their width, so a column keeps its width when they're shown or hidden. */
+.bullet-timeline.btl-layout-horizontal .btl-item.btl-collapsed :is(.btl-details, .btl-section-body) {
+	display: block;
+	max-block-size: 0;
+	margin-block: 0;
+	overflow: hidden;
+	visibility: hidden;
+}
+
 .bullet-timeline.btl-layout-horizontal :is(.btl-list, .btl-details, .btl-section-body):focus-visible {
 	outline: 2px solid var(--background-modifier-border-focus);
 	outline-offset: -2px;

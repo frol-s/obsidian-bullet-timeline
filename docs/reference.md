@@ -193,7 +193,7 @@ Write options exactly as shown, in lowercase. A value that isn't listed, such as
 - **It scrolls sideways** inside its own box when the entries don't fit. The intro and warnings stay put. Redrawing, for example after you check a task, keeps the scroll position while Obsidian is open.
 - **Keyboard:** Tab to the timeline, or to a details box with its own scrollbar, and scroll with the arrow keys.
 - **Each event is as wide as its content**, up to `--btl-event-max-width`. Longer titles wrap.
-- **Details** show below the title, up to `--btl-details-max-height` tall, and scroll inside. A section's text is capped the same way.
+- **Details** show below the title, up to `--btl-details-max-height` tall, and scroll inside. A section's text is capped the same way. Hiding them makes the timeline shorter, but each column keeps its width, so nothing moves sideways.
 - **Labels, titles and markers are centered** in their column. Details stay aligned to the start.
 - **Sections** get their own column, with the square marker on the line and the heading below. Collapsing one removes its columns.
 - **Periods** are bands above the line, across their entries' columns. A long name widens them.
