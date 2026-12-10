@@ -246,19 +246,19 @@
 	text-align: center;
 }
 
-/* The arrow sits at the end of the title's column so it doesn't push the title off center. */
+/*
+ * The arrow follows the title's text and is centered on it, even when the title wraps. An empty space as wide
+ * as the arrow on the other side keeps the title centered over its marker.
+ */
 .bullet-timeline.btl-layout-horizontal .btl-header {
-	position: relative;
+	align-items: center;
 	justify-content: center;
 }
 
-.bullet-timeline.btl-layout-horizontal .btl-header:has(> .btl-toggle) {
-	padding-inline: 1.3em;
-}
-
-.bullet-timeline.btl-layout-horizontal .btl-header > .btl-toggle {
-	position: absolute;
-	inset-inline-end: 0;
+.bullet-timeline.btl-layout-horizontal .btl-header:has(> .btl-toggle)::before {
+	content: '';
+	flex: none;
+	width: 1.3em;
 }
 
 /* Details stay readable, and their height is capped so one long event doesn't stretch every column. */
