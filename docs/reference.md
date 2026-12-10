@@ -197,7 +197,7 @@ Write options exactly as shown, in lowercase. A value that isn't listed, such as
 - **Labels, titles and markers are centered** in their column. Details stay aligned to the start.
 - **Sections** get their own column, with the square marker on the line and the heading below. Collapsing one removes its columns.
 - **Periods** are bands above the line, across their entries' columns. A long name widens them.
-- **Breaks** are a short gap in the line.
+- **Breaks** pause the line around three dots, as in the other layouts.
 - **`spacing` sets the space between columns**, and `line` works as in the other layouts.
 - **Right to left** mirrors everything, including where scrolling starts.
 - **It stays horizontal at every width.** In a narrow pane, use `layout: stacked` instead.

@@ -314,8 +314,12 @@
 	width: 2em;
 }
 
+/* The three dots of a break lie along the line. */
 .bullet-timeline.btl-layout-horizontal .btl-break-mark {
-	display: none;
+	width: 0.9em;
+	height: 4px;
+	background: radial-gradient(circle closest-side, var(--btl-break-color) 90%, transparent) left center / 0.3em 4px
+		repeat-x;
 }
 
 .bullet-timeline.btl-layout-horizontal .btl-controls > .btl-rail {
