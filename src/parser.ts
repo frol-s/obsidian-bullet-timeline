@@ -7,7 +7,7 @@ import { splitLabel } from './label';
 import { closesFence, type Fence, indentWidth, openFence } from './markdown';
 import { PERIOD_COLORS, type PeriodColor, parsePeriodLine } from './period';
 
-export type TimelineLayout = 'split' | 'stacked' | 'alternating';
+export type TimelineLayout = 'split' | 'stacked' | 'alternating' | 'horizontal' | 'horizontal-alternating';
 export type TimelineDirection = 'ltr' | 'rtl';
 export type TimelineLine = 'solid' | 'dashed' | 'dotted' | 'none';
 export type TimelineSpacing = 'compact' | 'normal' | 'relaxed';
@@ -96,7 +96,7 @@ const CHECKBOX_RE = /^\[(.)\](?:[ \t]+|$)/u;
 
 /** Every option and the values it accepts, written exactly like this. */
 const OPTION_VALUES = new Map<string, readonly string[]>([
-	['layout', ['split', 'stacked', 'alternating']],
+	['layout', ['split', 'stacked', 'alternating', 'horizontal', 'horizontal-alternating']],
 	['collapsed', ['true', 'false']],
 	['direction', ['ltr', 'rtl']],
 	['line', ['solid', 'dashed', 'dotted', 'none']],
@@ -124,7 +124,16 @@ function listChoices(values: readonly string[]): string {
 }
 
 function setOption(options: TimelineOptions, key: string, value: string): void {
-	if (key === 'layout' && (value === 'split' || value === 'stacked' || value === 'alternating')) options.layout = value;
+	if (
+		key === 'layout' &&
+		(value === 'split' ||
+			value === 'stacked' ||
+			value === 'alternating' ||
+			value === 'horizontal' ||
+			value === 'horizontal-alternating')
+	) {
+		options.layout = value;
+	}
 	if (key === 'collapsed') options.collapsed = value === 'true';
 	if (key === 'direction' && (value === 'ltr' || value === 'rtl')) options.direction = value;
 	if (key === 'line' && (value === 'solid' || value === 'dashed' || value === 'dotted' || value === 'none')) {

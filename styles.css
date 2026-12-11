@@ -18,6 +18,8 @@
 	--btl-label-color: var(--text-muted);
 	--btl-label-max-width: 30%;
 	--btl-label-scale: 0.85;
+	--btl-event-max-width: 14em;
+	--btl-details-max-height: 12em;
 	--btl-period-color: var(--color-orange);
 	--btl-lh: var(--line-height-normal, 1.5);
 	/* Height of an entry's first line; markers and line ends are centered on it. */
@@ -48,7 +50,7 @@
 }
 
 /* Titles read in their own direction (dir="auto") but always line up toward the line. */
-.bullet-timeline :is(.btl-title, .btl-section-heading) {
+.bullet-timeline .btl-header {
 	text-align: var(--btl-start);
 }
 
@@ -173,10 +175,6 @@
 	}
 
 	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-header {
-		flex-direction: row-reverse;
-	}
-
-	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-title {
 		text-align: var(--btl-end);
 	}
 
@@ -189,6 +187,300 @@
 	.bullet-timeline.btl-layout-alternating .btl-item[data-side='start'] .btl-details {
 		margin-inline-start: auto;
 	}
+}
+
+/* ---------- Horizontal layout: the line runs along the top, one column per entry ---------- */
+
+/* Rows: period bands, the line, labels, then titles and details. */
+.bullet-timeline.btl-layout-horizontal .btl-list {
+	grid-template-columns: none;
+	grid-template-rows: auto var(--btl-rail-width) auto auto;
+	grid-auto-flow: column;
+	grid-auto-columns: max-content;
+	overflow-x: auto;
+	padding-bottom: 0.5em;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-item {
+	grid-column: auto;
+	grid-row: 2 / span 3;
+	max-inline-size: var(--btl-event-max-width);
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: var(--btl-rail-width) auto auto;
+	gap: 0;
+}
+
+@supports (grid-template-rows: subgrid) {
+	.bullet-timeline.btl-layout-horizontal .btl-item {
+		grid-template-rows: subgrid;
+	}
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-rail {
+	grid-column: 1;
+	grid-row: 1;
+	min-inline-size: var(--btl-rail-width);
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-label {
+	grid-column: 1;
+	grid-row: 2;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-content {
+	grid-column: 1;
+	grid-row: 3;
+}
+
+/* Sections have no label, so the heading starts right under its square. */
+.bullet-timeline.btl-layout-horizontal .btl-section > .btl-content {
+	grid-row: 2 / span 2;
+}
+
+/*
+ * Each marker sits at the start of its column, and a light stem drops from it along the label, title and
+ * details. The stem ends where the text ends, so it shows what belongs to which marker.
+ */
+.bullet-timeline.btl-layout-horizontal .btl-item > :is(.btl-label, .btl-content) {
+	margin-inline-start: calc(var(--btl-rail-width) / 2 - 0.5px);
+	padding-block: 0;
+	padding-inline: 0.6em var(--btl-spacing);
+	text-align: start;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-item > .btl-content {
+	align-self: start;
+	border-inline-start: var(--btl-stem);
+}
+
+/*
+ * Whatever sits right against the line reaches up (or down) to the marker's edge, so the stem touches it.
+ * The padding gives back the space, so the text doesn't move.
+ */
+.bullet-timeline.btl-layout-horizontal .btl-item {
+	--btl-stem-reach: calc(var(--btl-rail-width) / 2 - var(--btl-marker-extent) / 2);
+}
+
+/* Stems are drawn like the line, so "line:" changes them too. */
+.bullet-timeline.btl-layout-horizontal {
+	--btl-stem: 1px var(--btl-line-style) var(--btl-line-color);
+}
+
+.bullet-timeline.btl-layout-horizontal[data-line='none'] {
+	--btl-stem: none;
+}
+
+/* Labels are smaller, so their em-based offsets are scaled back to line up with the marker and the title. */
+.bullet-timeline.btl-layout-horizontal .btl-item > .btl-label {
+	--btl-stem-reach: calc((var(--btl-rail-width) / 2 - var(--btl-marker-extent) / 2) / var(--btl-label-scale));
+	margin-inline-start: calc(var(--btl-rail-width) / 2 / var(--btl-label-scale) - 0.5px);
+	padding-inline: calc(0.6em / var(--btl-label-scale)) calc(var(--btl-spacing) / var(--btl-label-scale));
+}
+
+/* The stem also crosses the labels row, so it reaches the title even when the event has no label. */
+.bullet-timeline.btl-layout-horizontal:not(.btl-layout-horizontal-alternating) .btl-event::after {
+	content: '';
+	grid-column: 1;
+	grid-row: 2;
+	margin-block-start: calc(-1 * var(--btl-stem-reach));
+	margin-inline-start: calc(var(--btl-rail-width) / 2 - 0.5px);
+	border-inline-start: var(--btl-stem);
+	pointer-events: none;
+}
+
+.bullet-timeline.btl-layout-horizontal:not(.btl-layout-horizontal-alternating) .btl-section > .btl-content,
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item > :is(.btl-label, .btl-content) {
+	margin-block-start: calc(-1 * var(--btl-stem-reach));
+	padding-block-start: var(--btl-stem-reach);
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item > .btl-label,
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item[data-side='start'] > .btl-content {
+	margin-block: 0 calc(-1 * var(--btl-stem-reach));
+	padding-block: 0 var(--btl-stem-reach);
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item[data-side='start'] > .btl-label {
+	margin-block: calc(-1 * var(--btl-stem-reach)) 0;
+	padding-block: var(--btl-stem-reach) 0;
+}
+
+/*
+ * Arrows point where the content goes when clicked: details appear below the title and fold back up, and a
+ * section's columns appear toward the end and fold back toward the start.
+ */
+.bullet-timeline.btl-layout-horizontal .btl-event .btl-toggle .svg-icon {
+	transform: rotate(180deg);
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-event.btl-collapsed .btl-toggle .svg-icon {
+	transform: rotate(0deg);
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-section .btl-toggle .svg-icon {
+	transform: rotate(calc(var(--btl-dir) * 90deg));
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-section.btl-collapsed .btl-toggle .svg-icon {
+	transform: rotate(calc(var(--btl-dir) * -90deg));
+}
+
+/* Details stay readable, and their height is capped so one long event doesn't stretch every column. */
+.bullet-timeline.btl-layout-horizontal :is(.btl-details, .btl-section-body) {
+	max-block-size: var(--btl-details-max-height);
+	overflow-y: auto;
+	text-align: start;
+}
+
+/* Collapsed details still take their width, so a column keeps its width when they're shown or hidden. */
+.bullet-timeline.btl-layout-horizontal .btl-item.btl-collapsed :is(.btl-details, .btl-section-body) {
+	display: block;
+	max-block-size: 0;
+	margin-block: 0;
+	overflow: hidden;
+	visibility: hidden;
+}
+
+.bullet-timeline.btl-layout-horizontal :is(.btl-list, .btl-details, .btl-section-body):focus-visible {
+	outline: 2px solid var(--background-modifier-border-focus);
+	outline-offset: -2px;
+}
+
+/* The line is horizontal, so it's drawn with a top border and placed with logical properties. */
+.bullet-timeline.btl-layout-horizontal .btl-rail::before,
+.bullet-timeline.btl-layout-horizontal .btl-rail::after {
+	top: calc(50% - var(--btl-line-width) / 2);
+	bottom: auto;
+	left: auto;
+	right: auto;
+	height: 0;
+	width: auto;
+	border-left: 0;
+	border-top: var(--btl-line-width) var(--btl-line-style) var(--btl-line-color);
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-rail::before {
+	inset-inline-start: 0;
+	inline-size: max(0px, calc(var(--btl-rail-width) / 2 - var(--btl-marker-extent) / 2));
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-rail::after {
+	inset-inline-start: calc(var(--btl-rail-width) / 2 + var(--btl-marker-extent) / 2);
+	inset-inline-end: 0;
+}
+
+/* Wider markers, such as long numbers, grow toward the end and keep their start on the stem. */
+.bullet-timeline.btl-layout-horizontal .btl-marker {
+	top: 50%;
+	left: auto;
+	inset-inline-start: calc(var(--btl-rail-width) / 2 - var(--btl-marker-extent) / 2);
+	transform: translateY(-50%);
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-break > .btl-rail {
+	height: auto;
+	width: 2em;
+}
+
+/* The three dots of a break lie along the line. */
+.bullet-timeline.btl-layout-horizontal .btl-break-mark {
+	width: 0.9em;
+	height: 4px;
+	background: radial-gradient(circle closest-side, var(--btl-break-color) 90%, transparent) left center / 0.3em 4px
+		repeat-x;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-controls > .btl-rail {
+	height: auto;
+}
+
+.bullet-timeline.btl-layout-horizontal button.btl-control {
+	top: 50%;
+	left: auto;
+	inset-inline-start: calc((var(--btl-rail-width) - 1.4em) / 2);
+	transform: translateY(-50%);
+}
+
+/* Bands sit above the line and span their entries' columns; a long name widens them. */
+.bullet-timeline.btl-layout-horizontal .btl-period {
+	grid-column: var(--btl-period-start) / var(--btl-period-end);
+	grid-row: 1;
+	margin-block: 0 var(--btl-gap);
+	margin-inline: 0 3px;
+	padding: 0.25em 0.6em;
+}
+
+.bullet-timeline.btl-layout-horizontal .btl-period-name {
+	writing-mode: horizontal-tb;
+	transform: none;
+}
+
+/* ---------- Horizontal alternating layout: the line in the middle, events above and below ---------- */
+
+/*
+ * Builds on the horizontal layout. Each entry has three rows: above the line, the line, and below it.
+ * An event's text goes on its own side and its label on the other, so both sit right against the line.
+ */
+.bullet-timeline.btl-layout-horizontal-alternating .btl-list {
+	grid-template-rows: auto auto var(--btl-rail-width) auto;
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item {
+	grid-row: 2 / span 3;
+	grid-template-rows: auto var(--btl-rail-width) auto;
+}
+
+@supports (grid-template-rows: subgrid) {
+	.bullet-timeline.btl-layout-horizontal-alternating .btl-item {
+		grid-template-rows: subgrid;
+	}
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-rail,
+.bullet-timeline.btl-layout-horizontal-alternating :is(.btl-controls, .btl-break) > .btl-rail {
+	grid-row: 2;
+}
+
+/* Above the line, details appear above the title, so the arrows point the other way. */
+.bullet-timeline.btl-layout-horizontal-alternating .btl-event[data-side='start'] .btl-toggle .svg-icon {
+	transform: rotate(0deg);
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-event[data-side='start'].btl-collapsed .btl-toggle .svg-icon {
+	transform: rotate(180deg);
+}
+
+/* On both sides of the line the stem runs along whatever is there: a label or the text. */
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item > .btl-label {
+	border-inline-start: var(--btl-stem);
+}
+
+/* Events below the line, and sections: the label above the line, the text below it. */
+.bullet-timeline.btl-layout-horizontal-alternating .btl-label {
+	grid-row: 1;
+	align-self: end;
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-content,
+.bullet-timeline.btl-layout-horizontal-alternating .btl-section > .btl-content {
+	grid-row: 3;
+}
+
+/* Events above the line: the title next to the line and its details above it, so opening them never moves the title. */
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item[data-side='start'] > .btl-content {
+	grid-row: 1;
+	align-self: end;
+	display: flex;
+	flex-direction: column-reverse;
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item[data-side='start'] > .btl-label {
+	grid-row: 3;
+	align-self: start;
+}
+
+.bullet-timeline.btl-layout-horizontal-alternating .btl-item[data-side='start']:not(.btl-collapsed) .btl-details {
+	margin: 0 0 0.15em;
 }
 
 /* ---------- Line: two segments that stop at the marker's edge ---------- */
@@ -397,27 +689,43 @@
 
 /* ---------- Titles and details ---------- */
 
+/* The title is inline text, so its arrow follows the last word even when the title wraps. */
 .bullet-timeline .btl-header {
-	display: flex;
-	align-items: flex-start;
-	gap: 0.3em;
 	min-height: var(--btl-first-line);
+	line-height: var(--btl-lh);
+}
+
+.bullet-timeline :is(.btl-title, .btl-section-heading) {
+	display: inline;
 }
 
 .bullet-timeline .btl-title {
-	min-width: 0;
 	font-weight: var(--font-semibold);
 	line-height: var(--btl-lh);
 	overflow-wrap: anywhere;
 }
 
 .bullet-timeline button.btl-toggle {
-	flex: none;
+	display: inline-flex;
+	vertical-align: top;
 	height: var(--btl-first-line);
 	width: 1.3em;
 	padding: 0;
 	color: var(--text-faint);
 	--icon-size: 0.95em;
+}
+
+/* The space between the title and its arrow, which comes first on the start side of the alternating layout. */
+.bullet-timeline .btl-header > .btl-title:not(:last-child) {
+	margin-inline-end: 0.3em;
+}
+
+.bullet-timeline .btl-header > .btl-section-heading:not(:last-child) {
+	margin-inline-end: calc(0.3em / 1.15);
+}
+
+.bullet-timeline .btl-header > .btl-toggle:first-child + .btl-title {
+	margin-inline-start: 0.3em;
 }
 
 .bullet-timeline button.btl-toggle:hover {
@@ -437,6 +745,17 @@
 
 .bullet-timeline .btl-details {
 	margin-top: 0.15em;
+}
+
+/*
+ * Each line of details reads in its own direction, as everywhere in Obsidian. In right-to-left timelines the
+ * details shrink to their text and sit next to the line, so a left-to-right line stays beside its title.
+ */
+@container style(--btl-dir: -1) {
+	.bullet-timeline :is(.btl-details, .btl-section-body) {
+		width: fit-content;
+		max-width: 100%;
+	}
 }
 
 .bullet-timeline .btl-collapsed .btl-details {
@@ -469,10 +788,6 @@
 .bullet-timeline .btl-section-body {
 	margin-top: 0.1em;
 	color: var(--text-muted);
-}
-
-.bullet-timeline .btl-section-heading {
-	min-width: 0;
 }
 
 .bullet-timeline .btl-section.btl-collapsed .btl-section-body {

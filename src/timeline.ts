@@ -20,6 +20,7 @@ import {
 	type TimelinePeriod,
 	type TimelineSection,
 } from './parser';
+import { buildScrollKey } from './scroll';
 import { applyTaskEdit, planTaskToggle, taskLinesIn } from './tasks';
 
 /** The rendered list, kept so toggles can update what's visible without rendering the Markdown again. */
@@ -51,6 +52,10 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 	/** Indices in `entries` of the collapsed sections. */
 	private collapsedSections = new Set<number>();
 	private view: ListView | null = null;
+	private horizontal = false;
+	private alternating = false;
+	/** Markdown renders of the current draw, so the scroll position is restored once the widths are final. */
+	private pending: Promise<void>[] = [];
 
 	constructor(
 		private readonly plugin: BulletTimelinePlugin,
@@ -77,10 +82,13 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		this.toggles = [];
 		this.collapsedSections = new Set();
 		this.view = null;
+		this.pending = [];
 		this.containerEl.empty();
 
 		const parsed = parseTimeline(this.source);
 		const layout = parsed.options.layout ?? this.plugin.settings.layout;
+		this.horizontal = layout === 'horizontal' || layout === 'horizontal-alternating';
+		this.alternating = layout === 'alternating';
 		const collapsedByDefault = parsed.options.collapsed ?? this.plugin.settings.collapsed;
 		const blockLine = this.ctx.getSectionInfo(this.containerEl)?.lineStart;
 		if (this.collapseGeneration !== this.plugin.collapse.generation) {
@@ -89,6 +97,8 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		}
 
 		const root = this.containerEl.createDiv({ cls: ['bullet-timeline', `btl-layout-${layout}`] });
+		// The alternating version builds on the horizontal layout's styles.
+		if (layout === 'horizontal-alternating') root.addClass('btl-layout-horizontal');
 		// Without the option, the timeline follows the note, including Obsidian's right-to-left setting.
 		if (parsed.options.direction) root.setAttr('dir', parsed.options.direction);
 		if (parsed.options.line) root.setAttr('data-line', parsed.options.line);
@@ -133,6 +143,21 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		const control = this.toggles.length ? this.renderControl(list) : null;
 		this.view = { parsed, display, runs, list, items, bands: new Map(), control };
 		this.sync();
+		if (this.horizontal) this.keepScrollPosition(list, blockLine);
+	}
+
+	/** Scrolls back to where the user was once everything has rendered, then remembers where they scroll to. */
+	private keepScrollPosition(list: HTMLElement, blockLine: number | undefined): void {
+		list.setAttr('tabindex', '0');
+		const key = buildScrollKey(this.ctx.sourcePath, blockLine);
+		if (!key) return;
+		const view = this.view;
+		void Promise.all(this.pending).then(() => {
+			if (this.view !== view) return;
+			const saved = this.plugin.scroll.get(key);
+			if (saved !== undefined) list.scrollLeft = saved;
+			list.addEventListener('scroll', () => this.plugin.scroll.set(key, list.scrollLeft), { passive: true });
+		});
 	}
 
 	get sourcePath(): string {
@@ -176,6 +201,12 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 			const side = layout.sides.get(index);
 			if (side) item.setAttr('data-side', side);
 			else item.removeAttribute('data-side');
+			// On the start side of the alternating layout the arrow goes before the title, on the outer side.
+			const toggle = item.querySelector(':scope > .btl-content > .btl-header > .btl-toggle');
+			if (this.alternating && toggle?.parentElement) {
+				if (side === 'start') toggle.parentElement.prepend(toggle);
+				else toggle.parentElement.append(toggle);
+			}
 		}
 		view.items.get(layout.visible[0] ?? -1)?.addClass('btl-first');
 		view.items.get(layout.visible[layout.visible.length - 1] ?? -1)?.addClass('btl-last');
@@ -242,7 +273,7 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 	): void {
 		const label = 'Show or hide details (Alt+click for all)';
 		this.addToggle(header, item, 'event', event.line, blockLine, collapsedByDefault, label);
-		void this.renderBlock(event.details, event.detailsLine, content.createDiv({ cls: 'btl-details' }));
+		void this.renderBlock(event.details, event.detailsLine, this.scrollable(content.createDiv({ cls: 'btl-details' })));
 	}
 
 	/**
@@ -320,7 +351,11 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 			});
 		}
 		if (section.body) {
-			void this.renderBlock(section.body, section.bodyLine, content.createDiv({ cls: 'btl-section-body' }));
+			void this.renderBlock(
+				section.body,
+				section.bodyLine,
+				this.scrollable(content.createDiv({ cls: 'btl-section-body' })),
+			);
 		}
 		return item;
 	}
@@ -363,7 +398,19 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		}
 	}
 
-	private async renderInline(markdown: string, el: HTMLElement): Promise<void> {
+	/** In the horizontal layouts these boxes have a capped height, so the keyboard needs to reach them. */
+	private scrollable(el: HTMLElement): HTMLElement {
+		if (this.horizontal) el.setAttr('tabindex', '0');
+		return el;
+	}
+
+	private renderInline(markdown: string, el: HTMLElement): Promise<void> {
+		const done = this.drawInline(markdown, el);
+		this.pending.push(done);
+		return done;
+	}
+
+	private async drawInline(markdown: string, el: HTMLElement): Promise<void> {
 		if (!markdown) return;
 		await this.renderMarkdown(escapeBlockSyntax(markdown), el);
 		// Rendered Markdown comes wrapped in a paragraph; keep only its inline content.
@@ -374,7 +421,13 @@ export class TimelineRenderChild extends MarkdownRenderChild {
 		el.append(...nodes);
 	}
 
-	private async renderBlock(markdown: string, firstLine: number, el: HTMLElement): Promise<void> {
+	private renderBlock(markdown: string, firstLine: number, el: HTMLElement): Promise<void> {
+		const done = this.drawBlock(markdown, firstLine, el);
+		this.pending.push(done);
+		return done;
+	}
+
+	private async drawBlock(markdown: string, firstLine: number, el: HTMLElement): Promise<void> {
 		await this.renderMarkdown(markdown, el);
 		this.wireCheckboxes(el, markdown, firstLine);
 	}

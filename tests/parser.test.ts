@@ -72,7 +72,7 @@ describe('parseTimeline', () => {
 		);
 		expect(loose.options).toEqual({});
 		expect(loose.warnings).toEqual([
-			'Unknown value "Stacked" for layout. Use "split", "stacked" or "alternating".',
+			'Unknown value "Stacked" for layout. Use "split", "stacked", "alternating", "horizontal" or "horizontal-alternating".',
 			'Unknown value "yes" for collapsed. Use "true" or "false".',
 			'Unknown value "auto" for direction. Use "ltr" or "rtl".',
 			'Unknown value "Solid" for line. Use "solid", "dashed", "dotted" or "none".',
@@ -82,6 +82,11 @@ describe('parseTimeline', () => {
 
 	it('reads the alternating layout', () => {
 		expect(parseTimeline('layout: alternating\n- a').options.layout).toBe('alternating');
+	});
+
+	it('reads the horizontal layouts', () => {
+		expect(parseTimeline('layout: horizontal\n- a').options.layout).toBe('horizontal');
+		expect(parseTimeline('layout: horizontal-alternating\n- a').options.layout).toBe('horizontal-alternating');
 	});
 
 	it('reads the order option and warns about other values', () => {

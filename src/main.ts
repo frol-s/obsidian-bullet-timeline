@@ -2,6 +2,7 @@ import { type Editor, type EditorPosition, Notice, Plugin } from 'obsidian';
 import { CollapseMemory } from './collapse';
 import { CODE_BLOCK_LANGUAGE } from './constants';
 import { isoDate, planEventInsert, timelineTemplate, wrapInTimeline } from './insert';
+import { ScrollMemory } from './scroll';
 import { BulletTimelineSettingTab, type BulletTimelineSettings, DEFAULT_SETTINGS, sanitizeSettings } from './settings';
 import { TimelineRenderChild } from './timeline';
 
@@ -9,6 +10,7 @@ export default class BulletTimelinePlugin extends Plugin {
 	settings: BulletTimelineSettings = { ...DEFAULT_SETTINGS };
 	readonly timelines = new Set<TimelineRenderChild>();
 	readonly collapse = new CollapseMemory();
+	readonly scroll = new ScrollMemory();
 
 	async onload(): Promise<void> {
 		await this.loadSettings();

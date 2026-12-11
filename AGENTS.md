@@ -43,6 +43,7 @@ Never:
 | `src/tasks.ts` | Pure: finds task lines and plans checkbox edits that apply only if the note still matches |
 | `src/insert.ts`, `src/markdown.ts` | Pure: text for the insert commands, and Markdown helpers for indentation, fences and escaping |
 | `src/collapse.ts` | Remembers which events the user showed or hid |
+| `src/scroll.ts` | Remembers how far each horizontal timeline was scrolled |
 | `src/timeline.ts` | Renders a parsed timeline and handles its buttons |
 | `src/settings.ts` | The `layout` and `collapsed` settings and the settings tab |
 | `styles.css` | All styling, driven by `--btl-*` variables |

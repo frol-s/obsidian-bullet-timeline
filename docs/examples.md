@@ -1,16 +1,17 @@
 # Bullet Timeline examples
 
-Seven timelines to copy into a note and adapt. The [README](../README.md) explains the syntax, and the [reference](reference.md) has every rule.
+Eight timelines to copy into a note and adapt. The [README](../README.md) explains the syntax, and the [reference](reference.md) has every rule.
 
 - [Project roadmap](#project-roadmap): sections you can collapse, tasks, compact spacing and a dashed line
 - [World history](#world-history): eras as colored periods, with events on alternating sides
-- [Trip itinerary](#trip-itinerary): a period for each city
+- [Trip itinerary](#trip-itinerary): a period for each city, with days above and below a horizontal line
 - [Daily schedule](#daily-schedule): times as labels and no line
 - [Recipe](#recipe): numbered steps, an intro, a dotted line and relaxed spacing
 - [Arabic history](#arabic-history): right to left
 - [Changelog](#changelog): newest first, with a break for a long pause
+- [School year](#school-year): a horizontal line, with a period for each term
 
-Examples without `line`, `spacing` or `order` use the defaults: `line: solid`, `spacing: normal` and `order: normal`. Every timeline with details or collapsible sections gets a double arrow on its line, above the first entry, that collapses or expands everything at once.
+Examples without `line`, `spacing` or `order` use the defaults: `line: solid`, `spacing: normal` and `order: normal`. Every timeline with details or collapsible sections gets a double arrow at the start of its line that collapses or expands everything at once.
 
 ## Project roadmap
 
@@ -62,10 +63,11 @@ layout: alternating
 
 ## Trip itinerary
 
-A period for each city, and each day's plans in its details.
+A period for each city, and each day's plans in its details. `layout: horizontal-alternating` puts the days above and below the line, so long details don't crowd each other.
 
 ````markdown
 ```bullet-timeline
+layout: horizontal-alternating
 ::: Lisbon {orange}
 - Day 1 | ✈️ Arrive
 	- Check in at the hotel in Alfama
@@ -79,7 +81,7 @@ A period for each city, and each day's plans in its details.
 ```
 ````
 
-<img src="images/trip.png" alt="A four-day trip with an orange Lisbon period and a blue Porto period" width="404">
+<img src="images/trip.png" alt="A four-day trip along a horizontal line, with days alternating above and below it, under an orange Lisbon band and a blue Porto band" width="881">
 
 ## Daily schedule
 
@@ -160,3 +162,23 @@ order: reverse
 ````
 
 <img src="images/changelog.png" alt="A changelog with the newest release first, v2.1 down to v1.0, and a break of three dots between v2.0 and v1.1" width="258">
+
+## School year
+
+`layout: horizontal` runs the line left to right, with one column per entry. Periods become bands above the line, and the timeline scrolls sideways when it doesn't fit.
+
+````markdown
+```bullet-timeline
+layout: horizontal
+::: Fall term {orange}
+- Sep 2 | Classes start
+- Oct 14 | Midterms
+	- Math and history
+- Dec 16 | Finals
+::: Spring term {green}
+- Jan 12 | Classes start
+- Jun 20 | 🎓 Graduation
+```
+````
+
+<img src="images/school-year.png" alt="A school year along a horizontal line, with an orange Fall term band and a green Spring term band above the line, and a light stem from each marker down along its date and title" width="750">

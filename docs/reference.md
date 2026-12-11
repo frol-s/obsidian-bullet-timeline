@@ -12,6 +12,8 @@ Every rule, setting and styling hook, plus notes for developers. For a short int
 - [Breaks](#breaks)
 - [Options](#options)
   - [Alternating layout](#alternating-layout)
+  - [Horizontal layout](#horizontal-layout)
+  - [Horizontal alternating layout](#horizontal-alternating-layout)
   - [Reverse order](#reverse-order)
 - [Right-to-left languages](#right-to-left-languages)
 - [Using a timeline](#using-a-timeline)
@@ -164,7 +166,7 @@ order: reverse
 
 | Option | Values | Default | What it does |
 | --- | --- | --- | --- |
-| `layout` | `split`, `stacked`, `alternating` | `split`\* | `split` puts labels in a column beside the line. `stacked` puts each label above its title. `alternating` puts the line in the middle, with events on alternating sides. |
+| `layout` | `split`, `stacked`, `alternating`, `horizontal`, `horizontal-alternating` | `split`\* | `split` puts labels in a column beside the line. `stacked` puts each label above its title. `alternating` puts the line in the middle, with events on alternating sides. `horizontal` runs the line left to right, with one column per entry. `horizontal-alternating` does the same with events above and below the line. |
 | `collapsed` | `true`, `false` | `false`\* | Start with every event's details hidden. |
 | `direction` | `ltr`, `rtl` | The note's direction | Draw the timeline left to right or right to left. |
 | `line` | `solid`, `dashed`, `dotted`, `none` | `solid` | Change or hide the timeline's rail line. |
@@ -184,6 +186,36 @@ Write options exactly as shown, in lowercase. A value that isn't listed, such as
 - **Periods stay on the outer side**, as in the other layouts.
 - **Collapsing a section** lets the events that are still visible take turns again.
 - **It stays alternating at every width.** In a narrow pane, use `layout: stacked` instead.
+
+### Horizontal layout
+
+`layout: horizontal` runs the line along the top, with one column per entry: first the period bands, then the line with the markers, then the labels, then the titles and details.
+
+- **It scrolls sideways** inside its own box when the entries don't fit. The intro and warnings stay put. Redrawing, for example after you check a task, keeps the scroll position while Obsidian is open.
+- **Keyboard:** Tab to the timeline, or to a details box with its own scrollbar, and scroll with the arrow keys.
+- **Each event is as wide as its content**, up to `--btl-event-max-width`. Longer titles wrap.
+- **Details** show below the title, up to `--btl-details-max-height` tall, and scroll inside. A section's text is capped the same way. Hiding them makes the timeline shorter, but each column keeps its width, so nothing moves sideways.
+- **Each marker sits at the start of its column**, and a light stem drops from it along the label, title and details. The stem ends where the text ends, so you can see what belongs to which marker. It's drawn like the line, so `line` changes or hides it too.
+- **Sections** get their own column, with the square marker on the line and the heading below. Collapsing one removes its columns.
+- **Arrows point where the content goes** when you click them: down to show details and up to hide them (the other way above the line in the alternating version), and toward the end to show a section's columns and toward the start to hide them.
+- **Periods** are bands above the line, across their entries' columns. A long name widens them.
+- **Breaks** pause the line around three dots, as in the other layouts.
+- **`spacing` sets the space between columns**, and `line` works as in the other layouts.
+- **Right to left** mirrors everything, including where scrolling starts.
+- **It stays horizontal at every width.** In a narrow pane, use `layout: stacked` instead.
+- **In print and PDF export**, a timeline wider than the page is cut off at its edge.
+
+### Horizontal alternating layout
+
+`layout: horizontal-alternating` works like `horizontal`, but the line runs through the middle and events take turns below and above it, starting below.
+
+- **Labels go on the other side of the line**, so an event above the line has its label just below it. Stems run up or down from the marker along whatever is on each side.
+- **Above the line, the title sits next to the line** and the details open upward, so opening them never moves the title.
+- **Sections stay below the line**, and the first event after each section starts below.
+- **Breaks sit on the line** and don't change whose turn it is.
+- **Collapsing a section** lets the events that are still visible take turns again.
+- **Periods are bands along the top**, above every event.
+- Scrolling, widths, details and right to left work as in the [horizontal layout](#horizontal-layout).
 
 ### Reverse order
 
@@ -250,7 +282,7 @@ Assign hotkeys to any of these in **Settings → Hotkeys**.
 
 | Setting | Options | Default |
 | --- | --- | --- |
-| Layout | Labels beside the line (`split`), Labels above the title (`stacked`), Events on alternating sides (`alternating`) | Labels beside the line |
+| Layout | Labels beside the line (`split`), Labels above the title (`stacked`), Events on alternating sides (`alternating`), Events along a horizontal line (`horizontal`), Events on alternating sides of a horizontal line (`horizontal-alternating`) | Labels beside the line |
 | Collapse details | On or off | Off |
 
 Changing a setting updates every open timeline. To draw timelines right to left, use Obsidian's own **Right-to-left (RTL)** editor setting, or `direction: rtl` in a timeline.
@@ -273,6 +305,8 @@ Timelines use your theme's colors and fonts. To change them, add a [CSS snippet]
 | `--btl-label-color` | `var(--text-muted)` | Label color |
 | `--btl-label-max-width` | `30%` | Widest the label column can get in the split layout |
 | `--btl-label-scale` | `0.85` | Label size relative to the title |
+| `--btl-event-max-width` | `14em` | Widest an event can get in the horizontal layout |
+| `--btl-details-max-height` | `12em` | Tallest details can get in the horizontal layout before they scroll |
 | `--btl-period-color` | `var(--color-orange)` | Color of periods without a `{color}` |
 
 For every timeline:
@@ -304,8 +338,8 @@ Classes and attributes for more detailed styling:
 | `.bullet-timeline` | The whole timeline; has `dir="ltr"` or `dir="rtl"` when the `direction` option is set |
 | `.bullet-timeline[data-line="dashed"]` | A timeline with the `line` option, by its value |
 | `.bullet-timeline[data-spacing="compact"]` | A timeline with the `spacing` option, by its value |
-| `.btl-layout-split`, `.btl-layout-stacked`, `.btl-layout-alternating` | The layout in use |
-| `[data-side="start"]`, `[data-side="end"]` | An event's side of the line in the alternating layout |
+| `.btl-layout-split`, `.btl-layout-stacked`, `.btl-layout-alternating`, `.btl-layout-horizontal`, `.btl-layout-horizontal-alternating` | The layout in use. The horizontal alternating layout has both horizontal classes |
+| `[data-side="start"]`, `[data-side="end"]` | An event's side of the line in the alternating layouts: `end` is below the line in the horizontal one |
 | `.btl-event`, `.btl-section`, `.btl-break` | An event, a section or a break |
 | `.btl-label`, `.btl-title`, `.btl-details` | Parts of an event |
 | `.btl-marker-dot`, `.btl-marker-number`, `.btl-marker-task`, `.btl-marker-section` | Marker kinds |
@@ -386,6 +420,7 @@ Each file has one job:
 | `src/insert.ts` | Text for the insert commands. Pure and unit tested |
 | `src/markdown.ts` | Small Markdown helpers: indentation, code fences, escaping. Pure and unit tested |
 | `src/collapse.ts` | Remembers which events you showed or hid |
+| `src/scroll.ts` | Remembers how far each horizontal timeline was scrolled. Pure and unit tested |
 | `src/timeline.ts` | Renders a timeline and handles its buttons |
 | `src/settings.ts` | The settings and settings tab |
 | `styles.css` | All styling |
