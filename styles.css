@@ -751,11 +751,12 @@
  * Each line of details reads in its own direction, as everywhere in Obsidian. In right-to-left timelines the
  * details shrink to their text and sit next to the line, so a left-to-right line stays beside its title.
  */
-@container style(--btl-dir: -1) {
-	.bullet-timeline :is(.btl-details, .btl-section-body) {
-		width: fit-content;
-		max-width: 100%;
-	}
+.bullet-timeline[dir='rtl'] :is(.btl-details, .btl-section-body),
+.mod-rtl .bullet-timeline:not([dir]) :is(.btl-details, .btl-section-body),
+[dir='rtl'] .bullet-timeline:not([dir]) :is(.btl-details, .btl-section-body),
+.markdown-rendered.rtl .bullet-timeline:not([dir]) :is(.btl-details, .btl-section-body) {
+	width: fit-content;
+	max-width: 100%;
 }
 
 .bullet-timeline .btl-collapsed .btl-details {
